@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { api } from '../api/client'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { SHOP } from '../shop'
 import { ProductGrid } from './ProductCard'
 import { ProductPicture } from './ProductBits'
@@ -39,7 +40,7 @@ export function HomePage() {
                 {t.shop.home.heroText}
               </Text>
               <Group>
-                <Button size="md" component={Link} to="/shop" rightSection={<IconArrowRight size={18} />}>{t.shop.home.shopNow}</Button>
+                <Button size="md" component={Link} to={paths.shop.catalog} rightSection={<IconArrowRight size={18} />}>{t.shop.home.shopNow}</Button>
                 {home.data?.deals.length ? (
                   <Button size="md" variant="default" component="a" href="#deals">{t.shop.home.seeDeals}</Button>
                 ) : null}
@@ -69,10 +70,10 @@ export function HomePage() {
           {home.data && (
             <Stack gap={56} mt={56}>
               <section aria-labelledby="categories-title">
-                <SectionTitle id="categories-title" title={t.shop.home.byCategory} link={{ to: '/shop', label: t.shop.home.allProducts }} />
+                <SectionTitle id="categories-title" title={t.shop.home.byCategory} link={{ to: paths.shop.catalog, label: t.shop.home.allProducts }} />
                 <SimpleGrid cols={{ base: 2, sm: 4 }}>
                   {home.data.categories.map((category) => (
-                    <Card key={category.id} component={Link} to={`/shop?category=${category.slug}`} withBorder radius="lg" padding="sm">
+                    <Card key={category.id} component={Link} to={paths.shop.category(category.slug)} withBorder radius="lg" padding="sm">
                       <Card.Section><ProductPicture url={category.imageUrl} alt="" /></Card.Section>
                       <Text fw={600} mt="sm">{category.name}</Text>
                       <Text size="xs" c="dimmed">{t.shop.home.productCount(category.productCount)}</Text>

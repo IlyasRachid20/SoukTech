@@ -35,9 +35,23 @@ describe('app', () => {
     await import('./pages/DashboardPage')
   }, 60_000)
 
+  it('sends the old English addresses to the French ones, query string included', async () => {
+    mockApi({})
+    const { router } = renderApp('/shop?category=phones&sort=price,asc')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/boutique'))
+    expect(router.state.location.search).toBe('?category=phones&sort=price,asc')
+
+    await router.navigate('/order/TS-7K3F9Q')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/commande/TS-7K3F9Q'))
+    await router.navigate('/admin/sales/new')
+    // Not logged in: the till's new address, then the login page
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/connexion'))
+    expect(router.state.location.state).toEqual({ from: '/admin/caisse' })
+  })
+
   it('sends visitors without a session to the login page', async () => {
     mockApi({})
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
   })
@@ -75,7 +89,7 @@ describe('app', () => {
 
   it("shows the API's message when the login fails", async () => {
     mockApi({ 'POST /api/auth/login': [401, { error: 'Invalid username or password' }] })
-    renderApp('/admin/login')
+    renderApp('/admin/connexion')
 
     await logIn('admin', 'wrong')
 
@@ -84,11 +98,11 @@ describe('app', () => {
 
   it('returns to the page asked for after logging in', async () => {
     mockApi(shopApi(['ADMIN']))
-    const { router } = renderApp('/admin/products')
+    const { router } = renderApp('/admin/produits')
 
     await logIn('admin', 'secret-password')
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/products'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/produits'))
     expect(await screen.findByRole('heading', { name: 'Produits' })).toBeInTheDocument()
   })
 

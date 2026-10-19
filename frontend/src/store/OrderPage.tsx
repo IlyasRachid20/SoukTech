@@ -10,6 +10,7 @@ import { SHOP } from '../shop'
 import { formatDateTime, formatMoney } from '../utils/format'
 import { messageOf } from '../utils/notify'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { ORDER_STATUS_LABELS, type OrderStatus, type OrderView } from './types'
 
 // Right after checkout: the confirmation (the order comes with the navigation, nothing is
@@ -37,8 +38,8 @@ export function OrderPage() {
         </Alert>
         <OrderDetails order={placed} />
         <Group>
-          <Button component={Link} to="/shop">{t.shop.order.continue}</Button>
-          <Button variant="default" component={Link} to="/track">{t.shop.order.track}</Button>
+          <Button component={Link} to={paths.shop.catalog}>{t.shop.order.continue}</Button>
+          <Button variant="default" component={Link} to={paths.shop.track}>{t.shop.order.track}</Button>
         </Group>
       </Stack>
     </Container>

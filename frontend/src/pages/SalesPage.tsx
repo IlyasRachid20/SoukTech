@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { formatDateTime, formatMoney } from '../utils/format'
 import { notifyError, notifySuccess } from '../utils/notify'
 import { ORDER_STATUS } from '../utils/orderStatus'
@@ -43,7 +44,7 @@ export function SalesPage() {
     <Stack>
       <Group justify="space-between">
         <Title order={2}>{t.sales.title}</Title>
-        <Button component={Link} to="/admin/sales/new" leftSection={<IconPlus size={16} />}>{t.sales.newSale}</Button>
+        <Button component={Link} to={paths.admin.till} leftSection={<IconPlus size={16} />}>{t.sales.newSale}</Button>
       </Group>
 
       <QueryState isPending={sales.isPending} error={sales.error}>

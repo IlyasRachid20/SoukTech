@@ -8,6 +8,7 @@ import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { SHOP } from '../shop'
 import { useCart } from './cart/useCart'
 import { ProductGrid } from './ProductCard'
@@ -58,7 +59,7 @@ function ProductDetails({ product }: { product: ShopProductDetail }) {
       <Breadcrumbs>
         <Anchor component={Link} to="/" size="sm">{t.shop.header.home}</Anchor>
         {product.category && (
-          <Anchor component={Link} to={`/shop?category=${product.category.slug}`} size="sm">{product.category.name}</Anchor>
+          <Anchor component={Link} to={paths.shop.category(product.category.slug)} size="sm">{product.category.name}</Anchor>
         )}
         <Text size="sm" c="dimmed">{product.name}</Text>
       </Breadcrumbs>

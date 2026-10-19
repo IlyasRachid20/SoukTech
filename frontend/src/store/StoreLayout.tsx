@@ -5,6 +5,7 @@ import { IconCash, IconMail, IconSearch, IconShoppingCart, IconTruckDelivery } f
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { Logo } from '../components/Logo'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { SHOP } from '../shop'
 import { CartProvider } from './cart/CartProvider'
 import { useCart } from './cart/useCart'
@@ -52,12 +53,12 @@ function StoreHeader() {
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault()
     menu.close()
-    navigate(search.trim() ? `/shop?search=${encodeURIComponent(search.trim())}` : '/shop')
+    navigate(search.trim() ? paths.shop.search(search.trim()) : paths.shop.catalog)
   }
   const links = [
-    { to: '/', label: t.shop.header.home },
-    { to: '/shop', label: t.shop.header.shop },
-    ...(categories.data ?? []).slice(0, 4).map((c) => ({ to: `/shop?category=${c.slug}`, label: c.name })),
+    { to: paths.shop.home, label: t.shop.header.home },
+    { to: paths.shop.catalog, label: t.shop.header.shop },
+    ...(categories.data ?? []).slice(0, 4).map((c) => ({ to: paths.shop.category(c.slug), label: c.name })),
   ]
   const searchBox = (
     <form onSubmit={submitSearch} role="search">
@@ -125,17 +126,17 @@ function StoreFooter() {
           </Stack>
           <Stack gap={6}>
             <Text fw={700} size="sm">{t.shop.footer.shop}</Text>
-            <Anchor component={Link} to="/shop" size="sm" c="dimmed">{t.shop.footer.allProducts}</Anchor>
+            <Anchor component={Link} to={paths.shop.catalog} size="sm" c="dimmed">{t.shop.footer.allProducts}</Anchor>
             {(categories.data ?? []).map((c) => (
-              <Anchor key={c.id} component={Link} to={`/shop?category=${c.slug}`} size="sm" c="dimmed">{c.name}</Anchor>
+              <Anchor key={c.id} component={Link} to={paths.shop.category(c.slug)} size="sm" c="dimmed">{c.name}</Anchor>
             ))}
           </Stack>
           <Stack gap={6}>
             <Text fw={700} size="sm">{t.shop.footer.help}</Text>
             <Group gap={6}><IconCash size={16} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{t.shop.footer.cashOnDelivery}</Text></Group>
             <Group gap={6}><IconMail size={16} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{SHOP.email}</Text></Group>
-            <Anchor component={Link} to="/track" size="sm" c="dimmed">{t.shop.footer.track}</Anchor>
-            <Anchor component={Link} to="/admin" size="sm" c="dimmed">{t.shop.footer.staff}</Anchor>
+            <Anchor component={Link} to={paths.shop.track} size="sm" c="dimmed">{t.shop.footer.track}</Anchor>
+            <Anchor component={Link} to={paths.admin.home} size="sm" c="dimmed">{t.shop.footer.staff}</Anchor>
           </Stack>
         </SimpleGrid>
         <Text size="xs" c="dimmed" mt={32}>

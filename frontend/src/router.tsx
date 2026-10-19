@@ -1,11 +1,12 @@
 // This file holds the route configuration, not components meant for hot reload
 /* oxlint-disable react/only-export-components */
 import { lazy } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate, useLocation, useParams } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './layout/AppLayout'
 import { TillLayout } from './layout/TillLayout'
 import { LoginPage } from './pages/LoginPage'
+import { LEGACY_PATHS, paths } from './paths'
 import { StoreLayout } from './store/StoreLayout'
 
 // Each page is downloaded the first time it's opened, so the login page stays small
@@ -32,6 +33,14 @@ const CustomersPage = lazy(() => import('./pages/CustomersPage').then((m) => ({ 
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 
+// An old (English) address: the same page at its French address, query string kept
+function Moved({ to }: { to: string }) {
+  const params = useParams()
+  const { search, hash } = useLocation()
+  const target = to.replace(/:(\w+)/g, (_, name: string) => params[name] ?? '')
+  return <Navigate to={target + search + hash} replace />
+}
+
 // The online shop at the root of the site, the staff area (back-office) under /admin
 export const routes = [
   {
@@ -39,19 +48,19 @@ export const routes = [
     element: <StoreLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'shop', element: <ShopPage /> },
+      { path: 'boutique', element: <ShopPage /> },
       { path: 'p/:idSlug', element: <ProductPage /> },
-      { path: 'cart', element: <CartPage /> },
-      { path: 'checkout', element: <CheckoutPage /> },
-      { path: 'order/:number', element: <OrderPage /> },
-      { path: 'track', element: <TrackPage /> },
+      { path: 'panier', element: <CartPage /> },
+      { path: 'commande', element: <CheckoutPage /> },
+      { path: 'commande/:number', element: <OrderPage /> },
+      { path: 'suivi', element: <TrackPage /> },
       { path: '*', element: <StoreNotFoundPage /> },
     ],
   },
-  { path: '/admin/login', element: <LoginPage /> },
+  { path: paths.admin.login, element: <LoginPage /> },
   // The till opens in focus mode, outside the back-office layout
   {
-    path: '/admin/sales/new',
+    path: paths.admin.till,
     element: (
       <RequireAuth>
         <TillLayout />
@@ -68,16 +77,18 @@ export const routes = [
     ),
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: 'sales', element: <SalesPage /> },
-      { path: 'orders', element: <OrdersPage /> },
-      { path: 'products', element: <ProductsPage /> },
+      { path: 'ventes', element: <SalesPage /> },
+      { path: 'commandes', element: <OrdersPage /> },
+      { path: 'produits', element: <ProductsPage /> },
       { path: 'categories', element: <RequireAuth adminOnly><CategoriesPage /></RequireAuth> },
-      { path: 'customers', element: <CustomersPage /> },
-      { path: 'stock-history', element: <StockHistoryPage /> },
-      { path: 'users', element: <RequireAuth adminOnly><UsersPage /></RequireAuth> },
+      { path: 'clients', element: <CustomersPage /> },
+      { path: 'mouvements', element: <StockHistoryPage /> },
+      { path: 'utilisateurs', element: <RequireAuth adminOnly><UsersPage /></RequireAuth> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
+  // The English addresses used before: links and bookmarks keep working
+  ...Object.entries(LEGACY_PATHS).map(([from, to]) => ({ path: from, element: <Moved to={to} /> })),
 ]
 
 export const router = createBrowserRouter(routes)

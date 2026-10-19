@@ -39,7 +39,8 @@ export const fr = {
     groups: { sales: 'Vente', catalog: 'Catalogue', stock: 'Stock', overview: 'Pilotage', admin: 'Administration' },
     till: 'Caisse',
     sales: 'Ventes',
-    orders: 'Commandes en ligne',
+    // Short in the menu (the page title says "Commandes en ligne"): the full name wraps in the sidebar
+    orders: 'Commandes',
     customers: 'Clients',
     products: 'Produits',
     categories: 'Catégories',
@@ -134,7 +135,7 @@ export const fr = {
     none: 'Aucune vente pour le moment',
     sale: (id: number) => `Vente n° ${id}`,
     totalLine: (amount: string) => `Total ${amount}`,
-    onlineNote: (orderNumber: string) => `Commande en ligne ${orderNumber} : elle se gère dans Commandes en ligne.`,
+    onlineNote: (orderNumber: string) => `Commande en ligne ${orderNumber} : elle se gère dans le menu Commandes.`,
     cancelSale: 'Annuler cette vente',
     cancelTitle: (id: number) => `Annuler la vente n° ${id}`,
     cancelConfirm: 'Annuler la vente',

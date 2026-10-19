@@ -39,7 +39,7 @@ describe('online shop', () => {
     const deals = (await screen.findByRole('heading', { name: 'Offres' })).closest('section')!
     expect(within(deals).getByText('Galaxy S26')).toBeInTheDocument()
     expect(within(deals).getByText(/^-5\s%$/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Protection 2 produits/ })).toHaveAttribute('href', '/shop?category=protection')
+    expect(screen.getByRole('link', { name: /Protection 2 produits/ })).toHaveAttribute('href', '/boutique?category=protection')
     // Only the public catalog is called, and without a token
     expect(calls.every((c) => c.url.startsWith('/api/shop/') && c.auth === null)).toBe(true)
   })
@@ -74,7 +74,7 @@ describe('online shop', () => {
 
   it('filters by category and sorts, keeping both in the address', async () => {
     const calls = mockApi(shopApi)
-    const { router } = renderApp('/shop?category=phones')
+    const { router } = renderApp('/boutique?category=phones')
 
     expect(await screen.findByRole('heading', { name: 'Phones' })).toBeInTheDocument()
     await waitFor(() => expect(calls.some((c) => c.url.startsWith('/api/shop/products?') && c.url.includes('category=phones'))).toBe(true))
@@ -115,7 +115,7 @@ describe('online shop', () => {
       { productId: 99, quantity: 1, name: 'Old Charger', slug: 'old-charger', price: 99, imageUrl: null, maxQuantity: 5 },
     ]))
     const calls = mockApi({ ...shopApi, 'GET /api/shop/products': [200, page([galaxy])] })
-    renderApp('/cart')
+    renderApp('/panier')
 
     // The price dropped since it was added, and one product left the shop
     expect(await screen.findByText(/9\s500,00\sDH l'unité/)).toBeInTheDocument()
@@ -143,7 +143,7 @@ describe('online shop', () => {
       'GET /api/shop/info': [200, { currency: 'MAD', deliveryFee: 30, freeDeliveryFrom: 500 }],
       'POST /api/shop/orders': [201, order],
     })
-    const { router } = renderApp('/checkout')
+    const { router } = renderApp('/commande')
 
     // 258 DH of products: delivery is paid, and the page says how much more makes it free
     expect(await screen.findByText(/encore 242,00\sDH/)).toBeInTheDocument()
@@ -155,7 +155,7 @@ describe('online shop', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Passer la commande' }))
 
     expect(await screen.findByRole('heading', { name: 'Merci, Sara !' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/order/TS-7K3F9Q')
+    expect(router.state.location.pathname).toBe('/commande/TS-7K3F9Q')
     expect(savedCart()).toEqual([])
     // Only product ids and quantities are sent: prices come from the database
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
@@ -173,7 +173,7 @@ describe('online shop', () => {
       'GET /api/shop/info': [200, { currency: 'MAD', deliveryFee: 30, freeDeliveryFrom: 500 }],
       'POST /api/shop/orders': [409, { error: 'Not enough stock for Phone Case: lower the quantity or remove it from your cart' }],
     })
-    renderApp('/checkout')
+    renderApp('/commande')
 
     await userEvent.type(await screen.findByLabelText('Nom complet'), 'Sara')
     await userEvent.type(screen.getByLabelText(/^Téléphone/), '0612345678')
@@ -198,7 +198,7 @@ describe('online shop', () => {
       }],
     })
     // Opened from a saved link: the order isn't shown before the phone is given
-    renderApp('/order/TS-7K3F9Q')
+    renderApp('/commande/TS-7K3F9Q')
 
     expect(await screen.findByLabelText('Numéro de commande')).toHaveValue('TS-7K3F9Q')
     await userEvent.type(screen.getByLabelText('Téléphone'), '0612345678')
@@ -214,6 +214,6 @@ describe('online shop', () => {
     renderApp('/nothing-here')
 
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Retour à la boutique' })).toHaveAttribute('href', '/shop')
+    expect(screen.getByRole('link', { name: 'Retour à la boutique' })).toHaveAttribute('href', '/boutique')
   })
 })

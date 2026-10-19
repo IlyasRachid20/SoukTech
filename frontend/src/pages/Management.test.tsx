@@ -34,7 +34,7 @@ describe('products', () => {
       'GET /api/categories': [200, [phones]],
       'POST /api/products': [400, { errors: { price: 'must be greater than or equal to 0.00' } }],
     })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nouveau produit' }))
     const dialog = await screen.findByRole('dialog')
@@ -54,7 +54,7 @@ describe('products', () => {
       'GET /api/categories': [200, [phones, audio]],
       'POST /api/products': [201, { ...phoneInCategory, id: 5, name: 'Redmi Note 15' }],
     })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nouveau produit' }))
     const dialog = await screen.findByRole('dialog')
@@ -74,7 +74,7 @@ describe('products', () => {
       'GET /api/products': [200, page([phoneInCategory])],
       'GET /api/categories': [200, [phones, audio]],
     })
-    const { router } = renderApp('/admin/products')
+    const { router } = renderApp('/admin/produits')
 
     expect(await screen.findByRole('cell', { name: 'Phones' })).toBeInTheDocument()
     await userEvent.click(screen.getByLabelText('Catégorie', { selector: 'input' }))
@@ -90,7 +90,7 @@ describe('products', () => {
       'GET /api/products': [200, page([phone])],
       'POST /api/products/1/restock': [200, { ...phone, quantity: 13 }],
     })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Actions pour Galaxy S26' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Réception de stock' }))
@@ -106,7 +106,7 @@ describe('products', () => {
   it('shows a recent price drop with the old price struck through and the reduction', async () => {
     loggedInAs('CASHIER')
     mockApi({ 'GET /api/products': [200, page([reducedPhone, cable])], 'GET /api/categories': [200, []] })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     const row = (await screen.findByText('Galaxy S26')).closest('tr')!
     expect(within(row).getByText(/^-5\s%$/)).toBeInTheDocument()
@@ -127,7 +127,7 @@ describe('products', () => {
         { id: 4, oldPrice: 9999, newPrice: 9500, changedBy: 'admin', changedAt: '2026-09-20T08:00:00Z' },
       ]],
     })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Actions pour Galaxy S26' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Historique des prix' }))
@@ -141,7 +141,7 @@ describe('products', () => {
   it("shows each product's cover picture next to its name", async () => {
     loggedInAs('CASHIER')
     mockApi({ 'GET /api/products': [200, page([phoneWithPictures, cable])], 'GET /api/categories': [200, []] })
-    const { container } = renderApp('/admin/products')
+    const { container } = renderApp('/admin/produits')
 
     await screen.findByText('Galaxy S26')
     expect(container.querySelector('img[src="/api/images/8"]')).toBeInTheDocument()
@@ -159,7 +159,7 @@ describe('products', () => {
       'POST /api/products/1/images': [201, picture(10)],
       'PUT /api/products/1/images/9/cover': [200, [picture(9), picture(8)]],
     })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Actions pour Galaxy S26' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Photos' }))
@@ -185,7 +185,7 @@ describe('products', () => {
       'GET /api/categories': [200, []],
       'PUT /api/products/1': [200, { ...phone, published: false }],
     })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     expect(within((await screen.findByText('USB-C Cable')).closest('tr')!).getByText('Masqué de la boutique')).toBeInTheDocument()
     expect(within(screen.getByText('Galaxy S26').closest('tr')!).queryByText('Masqué de la boutique')).not.toBeInTheDocument()
@@ -202,7 +202,7 @@ describe('products', () => {
   it('shows no management actions to a cashier', async () => {
     loggedInAs('CASHIER')
     mockApi({ 'GET /api/products': [200, page([phone])] })
-    renderApp('/admin/products')
+    renderApp('/admin/produits')
 
     expect(await screen.findByText('Galaxy S26')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nouveau produit' })).not.toBeInTheDocument()
@@ -233,7 +233,7 @@ describe('new sale', () => {
       ...shop,
       'POST /api/sales': [201, { id: 42, customer: { id: 7, name: 'Ahmed' }, saleDate: '2026-09-30T10:00:00Z', items: [{}, {}], total: 9599.8 }],
     })
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
 
     await fillCart()
     expect(screen.getByText(/Total : 9\s599,80\sDH/)).toBeInTheDocument()
@@ -249,7 +249,7 @@ describe('new sale', () => {
   it('keeps the cart and explains why when the API refuses the sale', async () => {
     loggedInAs('CASHIER')
     mockApi({ ...shop, 'POST /api/sales': [409, { error: "Not enough stock for product 'Galaxy S26': 0 available, 1 requested" }] })
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
 
     await fillCart()
     await userEvent.click(screen.getByRole('button', { name: 'Encaisser' }))
@@ -261,7 +261,7 @@ describe('new sale', () => {
   it('says why the customer list is empty when the API fails', async () => {
     loggedInAs('CASHIER')
     mockApi({ ...shop, 'GET /api/customers': [500, { error: 'Internal server error' }] })
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
 
     await userEvent.click(await screen.findByLabelText('Client', { selector: 'input' }))
 
@@ -271,7 +271,7 @@ describe('new sale', () => {
   it('opens the till in focus mode: no menu, a way back, the account controls', async () => {
     loggedInAs('CASHIER')
     mockApi(shop)
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
 
     expect(await screen.findByRole('heading', { name: 'Nouvelle vente' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Menu principal' })).not.toBeInTheDocument()
@@ -285,7 +285,7 @@ describe('new sale', () => {
   it('completes the sale with F9, even while the cursor is in a field', async () => {
     loggedInAs('CASHIER')
     const calls = mockApi({ ...shop, 'POST /api/sales': [201, { id: 43, items: [], total: 9599.8 }] })
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
     await fillCart()
 
     await userEvent.keyboard('{F9}')
@@ -297,7 +297,7 @@ describe('new sale', () => {
   it('does nothing on F9 while the sale is incomplete', async () => {
     loggedInAs('CASHIER')
     const calls = mockApi(shop)
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
     await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
     await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
 
@@ -310,7 +310,7 @@ describe('new sale', () => {
   it('puts the cursor back in the product search with F2', async () => {
     loggedInAs('CASHIER')
     mockApi(shop)
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
     await userEvent.click(await screen.findByLabelText('Client', { selector: 'input' }))
     expect(screen.getByLabelText('Client', { selector: 'input' })).toHaveFocus()
 
@@ -322,14 +322,14 @@ describe('new sale', () => {
   it('asks before leaving the till with a sale in progress', async () => {
     loggedInAs('CASHIER')
     mockApi({ ...shop, 'GET /api/products/low-stock': [200, page([])] })
-    const { router } = renderApp('/admin/sales/new')
+    const { router } = renderApp('/admin/caisse')
     await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
     await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
 
     await userEvent.click(screen.getByRole('link', { name: 'Retour à la gestion' }))
     const dialog = await screen.findByRole('dialog', { name: 'Quitter la caisse ?' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Rester sur la caisse' }))
-    expect(router.state.location.pathname).toBe('/admin/sales/new')
+    expect(router.state.location.pathname).toBe('/admin/caisse')
     expect(screen.getByLabelText('Quantité de USB-C Cable')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('link', { name: 'Retour à la gestion' }))
@@ -340,7 +340,7 @@ describe('new sale', () => {
   it('leaves the till without asking when no sale is in progress', async () => {
     loggedInAs('CASHIER')
     mockApi({ ...shop, 'GET /api/products/low-stock': [200, page([])] })
-    const { router } = renderApp('/admin/sales/new')
+    const { router } = renderApp('/admin/caisse')
 
     await userEvent.click(await screen.findByRole('link', { name: 'Retour à la gestion' }))
 
@@ -351,7 +351,7 @@ describe('new sale', () => {
   it('tells the cashier when a product price was just reduced', async () => {
     loggedInAs('CASHIER')
     mockApi({ ...shop, 'GET /api/products': [200, page([reducedPhone])] })
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
 
     await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
 
@@ -361,7 +361,7 @@ describe('new sale', () => {
   it("can't be completed without a customer", async () => {
     loggedInAs('CASHIER')
     mockApi(shop)
-    renderApp('/admin/sales/new')
+    renderApp('/admin/caisse')
 
     await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
     await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
@@ -414,7 +414,7 @@ describe('categories', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: '1 produit' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/products'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/produits'))
     expect(router.state.location.search).toBe('?category=3')
     await waitFor(() => expect(calls.some((c) => c.url.startsWith('/api/products?') && c.url.includes('categoryId=3'))).toBe(true))
   })
@@ -452,7 +452,7 @@ describe('online orders', () => {
       'GET /api/orders/21': [200, detail],
       'POST /api/orders/21/status': [200, { ...detail, status: 'CONFIRMED', nextStatuses: ['SHIPPED', 'CANCELLED'] }],
     })
-    renderApp('/admin/orders')
+    renderApp('/admin/commandes')
 
     // The menu says how many orders wait for a call
     expect(await screen.findByLabelText('1 à confirmer')).toBeInTheDocument()
@@ -477,7 +477,7 @@ describe('online orders', () => {
       'GET /api/orders/21': [200, detail],
       'POST /api/orders/21/status': [200, { ...detail, status: 'CANCELLED', nextStatuses: [] }],
     })
-    renderApp('/admin/orders')
+    renderApp('/admin/commandes')
 
     await userEvent.click(await screen.findByText('TS-7K3F9Q'))
     const panel = await screen.findByRole('dialog')
@@ -493,13 +493,13 @@ describe('online orders', () => {
       channel: 'ONLINE', status: 'DELIVERED', orderNumber: 'TS-7K3F9Q' }
     const counter = { ...online, id: 20, customer: { id: 7, name: 'Ahmed' }, channel: 'STORE', status: 'COMPLETED', orderNumber: null }
     mockApi({ 'GET /api/sales': [200, page([online, counter])] })
-    renderApp('/admin/sales')
+    renderApp('/admin/ventes')
 
     expect(await screen.findByText('En ligne · Livrée')).toBeInTheDocument()
     expect(screen.getByText('Comptoir')).toBeInTheDocument()
     await userEvent.click(screen.getByText('Imane Alaoui'))
     const drawer = await screen.findByRole('dialog')
-    expect(within(drawer).getByText(/se gère dans Commandes en ligne/)).toBeInTheDocument()
+    expect(within(drawer).getByText(/se gère dans le menu Commandes/)).toBeInTheDocument()
     expect(within(drawer).queryByRole('button', { name: 'Annuler cette vente' })).not.toBeInTheDocument()
   })
 })
@@ -511,7 +511,7 @@ describe('customers and users', () => {
       'GET /api/customers': [200, page([ahmed])],
       'POST /api/customers': [409, { error: 'Email ahmed@test.com is already used by another customer' }],
     })
-    renderApp('/admin/customers')
+    renderApp('/admin/clients')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nouveau client' }))
     const dialog = await screen.findByRole('dialog')
@@ -525,7 +525,7 @@ describe('customers and users', () => {
   it('groups the menu, and hides the groups a cashier has nothing to open in', async () => {
     loggedInAs('CASHIER')
     mockApi({ 'GET /api/customers': [200, page([])] })
-    renderApp('/admin/customers')
+    renderApp('/admin/clients')
 
     const menu = await screen.findByRole('navigation', { name: 'Menu principal' })
     for (const group of ['Vente', 'Catalogue', 'Stock', 'Pilotage']) {
@@ -540,7 +540,7 @@ describe('customers and users', () => {
   it('keeps cashiers out of user management', async () => {
     loggedInAs('CASHIER')
     const calls = mockApi({ 'GET /api/products/low-stock': [200, page([])] })
-    const { router } = renderApp('/admin/users')
+    const { router } = renderApp('/admin/utilisateurs')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
     expect(screen.queryByRole('link', { name: 'Utilisateurs' })).not.toBeInTheDocument()
@@ -553,7 +553,7 @@ describe('customers and users', () => {
       'GET /api/users': [200, page([{ id: 1, username: 'admin', role: 'ADMIN', enabled: true }])],
       'POST /api/users': [201, { id: 2, username: 'sara', role: 'CASHIER', enabled: true }],
     })
-    renderApp('/admin/users')
+    renderApp('/admin/utilisateurs')
 
     expect(await screen.findByText('(vous)')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Nouvel utilisateur' }))
@@ -575,7 +575,7 @@ describe('customers and users', () => {
       ])],
       'PUT /api/users/2/password': [204, null],
     })
-    renderApp('/admin/users')
+    renderApp('/admin/utilisateurs')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nouveau mot de passe pour sara' }))
     expect(screen.queryByRole('button', { name: 'Nouveau mot de passe pour admin' })).not.toBeInTheDocument()

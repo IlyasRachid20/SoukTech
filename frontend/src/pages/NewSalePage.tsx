@@ -9,6 +9,7 @@ import type { Customer, Page, Product, Sale } from '../api/types'
 import { Price } from '../components/Price'
 import { ProductThumb } from '../components/ProductThumb'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { formatMoney } from '../utils/format'
 import { messageOf, notifySuccess } from '../utils/notify'
 import { useRefreshStock } from '../utils/refresh'
@@ -98,7 +99,7 @@ export function NewSalePage() {
   // A sale in progress isn't lost by a stray click: leaving the till asks first.
   // Logging out (or a session that ends) is never held back.
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    cart.length > 0 && currentLocation.pathname !== nextLocation.pathname && nextLocation.pathname !== '/admin/login')
+    cart.length > 0 && currentLocation.pathname !== nextLocation.pathname && nextLocation.pathname !== paths.admin.login)
   // Closing the tab or reloading the page with a sale in progress: the browser asks too
   useEffect(() => {
     if (cart.length === 0) return
@@ -124,7 +125,7 @@ export function NewSalePage() {
 
         {lastSale && (
           <Alert color="green" title={t.till.recorded(lastSale.id)}>
-            {t.till.recordedDetail(lastSale.items.length, formatMoney(lastSale.total))} <Link to="/admin/sales">{t.till.seeAllSales}</Link>
+            {t.till.recordedDetail(lastSale.items.length, formatMoney(lastSale.total))} <Link to={paths.admin.sales}>{t.till.seeAllSales}</Link>
           </Alert>
         )}
 

@@ -3,6 +3,7 @@ import { IconShoppingBag, IconTrash } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { formatMoney } from '../utils/format'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { useCart } from './cart/useCart'
 import { ProductPicture } from './ProductBits'
 
@@ -17,7 +18,7 @@ export function CartDrawer() {
         <Stack align="center" py="xl" gap="sm">
           <IconShoppingBag size={48} color="var(--mantine-color-gray-4)" />
           <Text c="dimmed">{t.shop.cart.empty}</Text>
-          <Button variant="light" component={Link} to="/shop" onClick={cart.closeDrawer}>{t.shop.cart.browse}</Button>
+          <Button variant="light" component={Link} to={paths.shop.catalog} onClick={cart.closeDrawer}>{t.shop.cart.browse}</Button>
         </Stack>
       ) : (
         <Stack>
@@ -46,7 +47,7 @@ export function CartDrawer() {
             <Text fw={600}>{t.shop.cart.subtotal}</Text>
             <Text fw={800} fz="lg">{formatMoney(cart.subtotal)}</Text>
           </Group>
-          <Button size="md" component={Link} to="/cart" onClick={cart.closeDrawer}>{t.shop.cart.view}</Button>
+          <Button size="md" component={Link} to={paths.shop.cart} onClick={cart.closeDrawer}>{t.shop.cart.view}</Button>
           <Button variant="subtle" onClick={cart.closeDrawer}>{t.shop.cart.continue}</Button>
         </Stack>
       )}

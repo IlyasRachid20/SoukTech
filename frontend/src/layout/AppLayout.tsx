@@ -8,6 +8,7 @@ import { api } from '../api/client'
 import type { OrderStatus } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { Logo } from '../components/Logo'
 import { AccountActions } from './AccountActions'
 
@@ -24,22 +25,22 @@ const groups: { label: string; links: NavItem[] }[] = [
   {
     label: t.nav.groups.sales,
     links: [
-      { to: '/admin/sales/new', label: t.nav.till, icon: IconCashRegister },
-      { to: '/admin/sales', label: t.nav.sales, icon: IconReceipt },
-      { to: '/admin/orders', label: t.nav.orders, icon: IconTruckDelivery },
-      { to: '/admin/customers', label: t.nav.customers, icon: IconUsers },
+      { to: paths.admin.till, label: t.nav.till, icon: IconCashRegister },
+      { to: paths.admin.sales, label: t.nav.sales, icon: IconReceipt },
+      { to: paths.admin.orders, label: t.nav.orders, icon: IconTruckDelivery },
+      { to: paths.admin.customers, label: t.nav.customers, icon: IconUsers },
     ],
   },
   {
     label: t.nav.groups.catalog,
     links: [
-      { to: '/admin/products', label: t.nav.products, icon: IconBox },
-      { to: '/admin/categories', label: t.nav.categories, icon: IconCategory, adminOnly: true },
+      { to: paths.admin.products, label: t.nav.products, icon: IconBox },
+      { to: paths.admin.categories, label: t.nav.categories, icon: IconCategory, adminOnly: true },
     ],
   },
-  { label: t.nav.groups.stock, links: [{ to: '/admin/stock-history', label: t.nav.stockHistory, icon: IconHistory }] },
-  { label: t.nav.groups.overview, links: [{ to: '/admin', label: t.nav.dashboard, icon: IconGauge }] },
-  { label: t.nav.groups.admin, links: [{ to: '/admin/users', label: t.nav.users, icon: IconUserShield, adminOnly: true }] },
+  { label: t.nav.groups.stock, links: [{ to: paths.admin.stock, label: t.nav.stockHistory, icon: IconHistory }] },
+  { label: t.nav.groups.overview, links: [{ to: paths.admin.home, label: t.nav.dashboard, icon: IconGauge }] },
+  { label: t.nav.groups.admin, links: [{ to: paths.admin.users, label: t.nav.users, icon: IconUserShield, adminOnly: true }] },
 ]
 
 // Between 768 and 1199 px the sidebar is an icon rail (app.css): names move into tooltips
@@ -88,7 +89,7 @@ export function AppLayout() {
           <Box key={group.label} className="ts-nav-group">
             <div className="ts-nav-group-label">{group.label}</div>
             {group.links.map(({ to, label, icon: LinkIcon }) => {
-              const waiting = to === '/admin/orders' && toConfirm > 0
+              const waiting = to === paths.admin.orders && toConfirm > 0
               return (
                 <Tooltip key={to} label={waiting ? `${label} · ${t.nav.toConfirm(toConfirm)}` : label} position="right" disabled={!isRail}>
                   <NavLink
@@ -98,7 +99,7 @@ export function AppLayout() {
                     leftSection={<LinkIcon size={20} stroke={1.75} />}
                     rightSection={waiting
                       ? <Badge size="sm" color="orange" circle aria-label={t.nav.toConfirm(toConfirm)}>{toConfirm}</Badge> : null}
-                    active={to === '/admin' || to === '/admin/sales' ? pathname === to : pathname.startsWith(to)}
+                    active={to === paths.admin.home ? pathname === to : pathname.startsWith(to)}
                     onClick={close}
                   />
                 </Tooltip>

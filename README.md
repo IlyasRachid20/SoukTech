@@ -332,16 +332,16 @@ To try it with sample data (a month of sales and a `demo` cashier account with t
 
 ## Web app (React): online shop and back-office
 
-The `frontend/` folder holds one React + TypeScript app with two parts.
+The `frontend/` folder holds one React + TypeScript app with two parts. The interface is in French: every text is in one dictionary (`src/i18n/fr.ts`, ready for a second language with the same keys), amounts read "9 500,00 DH", and page addresses are French (`src/paths.ts`). The English addresses used before redirect to them, query string included.
 
 **The online shop** at `/`, for everyone (no account):
 
 - **Home:** categories with a picture, deals (recent price drops, struck through) and best sellers of the month.
-- **Shop:** all products or one category, search, sorting by name, price or newest; everything is in the address (`/shop?category=phones&sort=price,asc`).
+- **Shop:** all products or one category, search, sorting by name, price or newest; everything is in the address (`/boutique?category=phones&sort=price,asc`).
 - **Product page** at a readable address (`/p/1-galaxy-s26`): pictures, price, availability ("only 2 left"), quantity, description, more products of the category.
-- **Cart:** kept in the browser, checked against the latest prices and stock when it's opened; a product that left the shop is flagged. Shows the delivery fee and how much more makes delivery free.
-- **Checkout:** name, phone, city, address, note; no account and no card: the customer pays cash on delivery. The confirmation page gives the order number.
-- **Order tracking** (`/track`): order number + the phone used, then the order's steps (received, confirmed, on its way, delivered).
+- **Cart** (`/panier`): kept in the browser, checked against the latest prices and stock when it's opened; a product that left the shop is flagged. Shows the delivery fee and how much more makes delivery free.
+- **Checkout** (`/commande`): name, phone, city, address, note; no account and no card: the customer pays cash on delivery. The confirmation page gives the order number.
+- **Order tracking** (`/suivi`): order number + the phone used, then the order's steps (received, confirmed, on its way, delivered).
 
 **The back-office** at `/admin`, for the staff (login):
 
@@ -358,7 +358,7 @@ The `frontend/` folder holds one React + TypeScript app with two parts.
 
 What the interface shows depends on the role: cashiers don't see (or load) the revenue reports.
 
-The back-office lives under `/admin` (`/admin/login`, `/admin/products`...); the root of the site is kept for the online shop. In production (Docker, Render) the API serves the built app from the same address: any page that isn't the API or a file returns the app, so links and refreshes on `/admin/sales/new` work.
+The back-office lives under `/admin` (`/admin/connexion`, `/admin/caisse`, `/admin/produits`...); the root of the site is kept for the online shop. In production (Docker, Render) the API serves the built app from the same address: any page that isn't the API or a file returns the app, so links and refreshes on `/admin/caisse` work.
 
 For development, with the API running on port 8080:
 

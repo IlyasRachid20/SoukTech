@@ -9,6 +9,7 @@ import { api, ApiError } from '../api/client'
 import { SHOP } from '../shop'
 import { formatMoney } from '../utils/format'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { messageOf } from '../utils/notify'
 import { DeliveryLine } from './CartPage'
 import { useCart } from './cart/useCart'
@@ -40,7 +41,7 @@ export function CheckoutPage() {
     onMutate: () => setError(null),
     // To the confirmation first, then the cart is emptied (an empty cart on this page sends back to the cart)
     onSuccess: (order) => {
-      navigate(`/order/${order.orderNumber}`, { replace: true, state: { order } })
+      navigate(paths.shop.order(order.orderNumber), { replace: true, state: { order } })
       cart.clear()
     },
     // Field errors go under the fields; a stock or limit problem is shown above the button
@@ -51,7 +52,7 @@ export function CheckoutPage() {
   })
 
   if (cart.lines.length === 0 && !placeOrder.isSuccess) {
-    return <Navigate to="/cart" replace />
+    return <Navigate to={paths.shop.cart} replace />
   }
   const deliveryFee = info.data ? deliveryFeeFor(cart.subtotal, info.data) : 0
 

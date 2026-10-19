@@ -10,6 +10,7 @@ import type { Category } from '../api/types'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { notifyError, notifySuccess, showApiErrors } from '../utils/notify'
 
 type Dialog = { kind: 'form'; category: Category | null } | { kind: 'delete'; category: Category } | null
@@ -58,7 +59,7 @@ export function CategoriesPage() {
                   <Table.Td>{c.name}</Table.Td>
                   <Table.Td ta="right">
                     {/* Opens the product list filtered on this category */}
-                    <Anchor component={Link} to={`/admin/products?category=${c.id}`} size="sm">
+                    <Anchor component={Link} to={paths.admin.productsInCategory(c.id)} size="sm">
                       {t.categories.productCount(c.productCount)}
                     </Anchor>
                   </Table.Td>

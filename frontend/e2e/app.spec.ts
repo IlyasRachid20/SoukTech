@@ -12,7 +12,7 @@ function requiredEnv(name: string): string {
 }
 
 async function logIn(page: Page, user: { username: string; password: string }) {
-  await page.goto('/admin/login')
+  await page.goto('/admin/connexion')
   await page.getByLabel('Identifiant', { exact: true }).fill(user.username)
   await page.getByLabel('Mot de passe', { exact: true }).fill(user.password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
@@ -21,7 +21,7 @@ async function logIn(page: Page, user: { username: string; password: string }) {
 
 // Current stock of a product, read from the "En stock" column of the Products page
 async function stockOf(page: Page, product: string): Promise<number> {
-  await page.goto('/admin/products')
+  await page.goto('/admin/produits')
   const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product, exact: true }) })
   await row.waitFor() // the table is loaded, headers included
   const column = (await page.getByRole('columnheader').allInnerTexts()).indexOf('En stock')
@@ -32,7 +32,7 @@ async function stockOf(page: Page, product: string): Promise<number> {
 const TINY_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGNQSLiAFTEMLQkApqhUAUiRg/kAAAAASUVORK5CYII='
 
 async function showInShop(page: Page, product: string, shown: boolean) {
-  await page.goto('/admin/products')
+  await page.goto('/admin/produits')
   await page.getByRole('button', { name: `Actions pour ${product}` }).click()
   await page.getByRole('menuitem', { name: 'Modifier' }).click()
   await page.getByRole('switch', { name: /Afficher dans la boutique en ligne/ }).setChecked(shown)
@@ -47,7 +47,7 @@ function uniquePhone() {
 
 // Orders one product as a visitor (cash on delivery) and returns the order number
 async function placeOrder(page: Page, product: string, category: string, phone: string): Promise<string> {
-  await page.goto(`/shop?category=${category}`)
+  await page.goto(`/boutique?category=${category}`)
   await page.getByRole('button', { name: `Ajouter ${product} au panier` }).click()
   await page.getByRole('link', { name: 'Voir le panier' }).click()
   await page.getByRole('link', { name: 'Commander' }).click()
@@ -61,7 +61,7 @@ async function placeOrder(page: Page, product: string, category: string, phone: 
 }
 
 async function track(page: Page, number: string, phone: string) {
-  await page.goto('/track')
+  await page.goto('/suivi')
   await page.getByRole('textbox', { name: 'Numéro de commande' }).fill(number)
   await page.getByRole('textbox', { name: 'Téléphone' }).fill(phone)
   await page.getByRole('button', { name: 'Voir ma commande' }).click()
@@ -92,7 +92,7 @@ test('a cashier sells two products in one sale and the stock goes down', async (
   expect(await stockOf(page, 'USB-C Cable 1m')).toBe(cablesBefore - 2)
 
   // The stock history shows both lines, made by the cashier
-  await page.goto('/admin/stock-history')
+  await page.goto('/admin/mouvements')
   const latest = page.getByRole('row').nth(1)
   await expect(latest).toContainText('demo')
   await expect(latest).toContainText('Vente')
@@ -107,7 +107,7 @@ test('a cashier sees no revenue and cannot open user management', async ({ page 
   await expect(page.getByRole('button', { name: 'Exporter en CSV' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Utilisateurs' })).toHaveCount(0)
 
-  await page.goto('/admin/users')
+  await page.goto('/admin/utilisateurs')
   await expect(page).toHaveURL(/\/admin$/)
 })
 
@@ -127,13 +127,13 @@ test('an admin sees the reports and restocks a product', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter au stock' }).click()
 
   await expect(page.getByText(`Phone Case : ${before + 12} en stock`)).toBeVisible()
-  await page.goto('/admin/stock-history')
+  await page.goto('/admin/mouvements')
   await expect(page.getByRole('row').filter({ hasText: reason })).toContainText('admin')
 })
 
 test('the products of the demo shop are filed in categories', async ({ page }) => {
   await logIn(page, cashier)
-  await page.goto('/admin/products')
+  await page.goto('/admin/produits')
   await expect(page.getByRole('row').filter({ hasText: 'Galaxy S26' })).toContainText('Phones')
 
   await pick(page, 'Catégorie', /^Protection$/)
@@ -146,7 +146,7 @@ test('the products of the demo shop are filed in categories', async ({ page }) =
 
 test('recent price drops show the old price struck through', async ({ page }) => {
   await logIn(page, cashier)
-  await page.goto('/admin/products')
+  await page.goto('/admin/produits')
 
   // In the demo month the phone went from 9 999 to 9 500 and the case from 149 to 129
   const phone = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Galaxy S26', exact: true }) })
@@ -158,7 +158,7 @@ test('recent price drops show the old price struck through', async ({ page }) =>
 
 test('demo products have pictures, and an admin adds one and deletes it', async ({ page }) => {
   await logIn(page, admin)
-  await page.goto('/admin/products')
+  await page.goto('/admin/produits')
 
   // The cover picture comes from the API and really loads
   const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Redmi Note 15', exact: true }) })
@@ -203,7 +203,7 @@ test('a visitor browses the shop and fills a cart without logging in', async ({ 
 test('a visitor orders with cash on delivery, then tracks the order', async ({ page }) => {
   const phone = uniquePhone()
   const number = await placeOrder(page, 'USB-C Cable 1m', 'chargers-cables', phone)
-  await expect(page).toHaveURL(new RegExp(`/order/${number}$`))
+  await expect(page).toHaveURL(new RegExp(`/commande/${number}$`))
   await expect(page.getByRole('button', { name: 'Panier, 0 article' })).toBeVisible()
 
   await track(page, number, phone)
@@ -215,7 +215,7 @@ test('the staff confirms, ships and delivers an online order, and the customer s
   const number = await placeOrder(page, 'Screen Protector', 'protection', phone)
 
   await logIn(page, cashier)
-  await page.getByRole('link', { name: /Commandes en ligne/ }).click()
+  await page.getByRole('link', { name: /^Commandes/ }).click()
   await page.getByPlaceholder('Numéro, nom ou téléphone').fill(number)
   await page.getByText(number, { exact: true }).click()
   const panel = page.getByRole('dialog')
@@ -232,20 +232,23 @@ test('the staff confirms, ships and delivers an online order, and the customer s
 test('a product hidden by an admin disappears from the shop', async ({ page }) => {
   await logIn(page, admin)
   await showInShop(page, 'Screen Protector', false)
-  await page.goto('/shop?search=screen')
+  await page.goto('/boutique?search=screen')
   await expect(page.getByText('Aucun produit trouvé. Essayez une autre recherche ou une autre catégorie.')).toBeVisible()
 
   // Shown again, so the test can run again on the same data
   await showInShop(page, 'Screen Protector', true)
-  await page.goto('/shop?search=screen')
+  await page.goto('/boutique?search=screen')
   await expect(page.getByRole('link', { name: 'Screen Protector' })).toBeVisible()
 })
 
 test('pages survive a browser refresh, and logging out ends the session', async ({ page }) => {
   await logIn(page, cashier)
 
-  // Served by the API: a refresh on a dashboard page must not be a 404
+  // An old address still leads to the page, at its new address
   await page.goto('/admin/sales/new')
+  await expect(page).toHaveURL(/\/admin\/caisse$/)
+
+  // Served by the API: a refresh on a dashboard page must not be a 404
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Nouvelle vente' })).toBeVisible()
 
@@ -256,6 +259,6 @@ test('pages survive a browser refresh, and logging out ends the session', async 
   // ...until logging out
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible()
-  await page.goto('/admin/products')
-  await expect(page).toHaveURL(/\/admin\/login$/)
+  await page.goto('/admin/produits')
+  await expect(page).toHaveURL(/\/admin\/connexion$/)
 })

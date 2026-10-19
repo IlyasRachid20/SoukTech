@@ -9,6 +9,7 @@ import type { Page } from '../api/types'
 import { SHOP } from '../shop'
 import { formatMoney } from '../utils/format'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { useCart } from './cart/useCart'
 import { AvailabilityText, ProductPicture } from './ProductBits'
 import { useShopInfo } from './queries'
@@ -43,7 +44,7 @@ export function CartPage() {
           <IconShoppingBag size={56} color="var(--mantine-color-gray-4)" />
           <Title order={1} fz={28}>{t.shop.cart.empty}</Title>
           <Text c="dimmed">{t.shop.cart.emptyHint}</Text>
-          <Button component={Link} to="/shop" size="md">{t.shop.cart.start}</Button>
+          <Button component={Link} to={paths.shop.catalog} size="md">{t.shop.cart.start}</Button>
         </Stack>
       </Container>
     )
@@ -111,11 +112,11 @@ export function CartPage() {
                   {t.shop.cart.removeUnavailable}
                 </Alert>
               )}
-              <Button size="md" component={Link} to="/checkout" disabled={unavailable.length > 0 || latest.isPending}>
+              <Button size="md" component={Link} to={paths.shop.checkout} disabled={unavailable.length > 0 || latest.isPending}>
                 {t.shop.cart.checkout}
               </Button>
               <Text size="xs" c="dimmed" ta="center">{t.shop.cart.payOnDelivery}</Text>
-              <Button variant="subtle" component={Link} to="/shop">{t.shop.cart.continue}</Button>
+              <Button variant="subtle" component={Link} to={paths.shop.catalog}>{t.shop.cart.continue}</Button>
             </Stack>
           </Card>
         </Grid.Col>

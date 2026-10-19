@@ -4,6 +4,7 @@ import { IconArrowLeft } from '@tabler/icons-react'
 import { Link, Outlet } from 'react-router'
 import { Logo } from '../components/Logo'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { AccountActions } from './AccountActions'
 
 // The till in focus mode: no sidebar, a graphite bar, the whole screen for the sale.
@@ -15,7 +16,7 @@ export function TillLayout() {
         <Group justify="space-between" wrap="nowrap">
           <Group gap="md" wrap="nowrap">
             <Logo size="sm" subtitle={t.till.subtitle} inverse />
-            <Button component={Link} to="/admin" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />} visibleFrom="sm">
+            <Button component={Link} to={paths.admin.home} variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />} visibleFrom="sm">
               {t.nav.backToBackOffice}
             </Button>
           </Group>

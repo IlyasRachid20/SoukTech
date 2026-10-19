@@ -6,6 +6,7 @@ import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
+import { paths } from '../paths'
 import { SHOP } from '../shop'
 import { ProductGrid } from './ProductCard'
 import { useShopCategories } from './queries'
@@ -20,7 +21,7 @@ const SORTS = [
 ]
 
 // All products, or one category's, or search results. Everything is in the address:
-// /shop?category=phones&sort=price,asc&page=2
+// /boutique?category=phones&sort=price,asc&page=2
 export function ShopPage() {
   const [params, setParams] = useSearchParams()
   const category = params.get('category')
@@ -54,9 +55,9 @@ export function ShopPage() {
         <Grid.Col span={{ base: 12, md: 3 }} visibleFrom="md">
           <Card withBorder radius="lg" p="xs">
             <Text fw={700} size="sm" px="sm" py="xs">{t.shop.catalog.categories}</Text>
-            <NavLink component={Link} to="/shop" label={t.shop.catalog.allProducts} active={!category} />
+            <NavLink component={Link} to={paths.shop.catalog} label={t.shop.catalog.allProducts} active={!category} />
             {(categories.data ?? []).map((c) => (
-              <NavLink key={c.id} component={Link} to={`/shop?category=${c.slug}`} label={c.name}
+              <NavLink key={c.id} component={Link} to={paths.shop.category(c.slug)} label={c.name}
                 rightSection={<Text size="xs" c="dimmed">{c.productCount}</Text>} active={c.slug === category} />
             ))}
           </Card>

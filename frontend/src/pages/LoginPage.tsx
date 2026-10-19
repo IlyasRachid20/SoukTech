@@ -6,6 +6,7 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { Logo } from '../components/Logo'
 import { t } from '../i18n'
+import { paths } from '../paths'
 
 // What a failed login says. Read from the status, not the API's text: a wrong password (401) and
 // too many attempts (429, with the wait in Retry-After) always read the same, in the interface's language
@@ -29,7 +30,7 @@ export function LoginPage() {
     },
   })
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/admin'
+  const from = (location.state as { from?: string } | null)?.from ?? paths.admin.home
   if (session) return <Navigate to={from} replace />
 
   const submit = form.onSubmit(async ({ username, password }) => {
