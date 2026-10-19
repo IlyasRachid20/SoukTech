@@ -58,6 +58,8 @@ export const theme = createTheme({
     Paper: { defaultProps: { radius: 'md' } },
     Modal: { defaultProps: { radius: 'md' } },
     Tooltip: { defaultProps: { color: 'graphite.9' } },
+    // Badges in sentence case ("2 left", "Admin"): capitals are harder to read at this size
+    Badge: { defaultProps: { tt: 'none', fw: 600 } },
   },
 })
 

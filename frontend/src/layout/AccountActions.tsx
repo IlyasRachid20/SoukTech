@@ -12,8 +12,9 @@ export function AccountActions({ inverse = false }: { inverse?: boolean }) {
 
   return (
     <Group gap="sm" wrap="nowrap">
-      <Text size="sm" visibleFrom="xs">{session?.username}</Text>
-      <Badge variant={inverse ? 'filled' : 'light'} color={inverse ? 'graphite.6' : isAdmin ? 'brand' : 'gray'}>
+      {/* On a phone only the two buttons stay: name and role would push "Log out" off the screen */}
+      <Text size="sm" visibleFrom="sm">{session?.username}</Text>
+      <Badge visibleFrom="sm" variant={inverse ? 'filled' : 'light'} color={inverse ? 'graphite.6' : isAdmin ? 'brand' : 'gray'}>
         {isAdmin ? 'Admin' : 'Cashier'}
       </Badge>
       <Tooltip label="Change my password">
@@ -21,7 +22,7 @@ export function AccountActions({ inverse = false }: { inverse?: boolean }) {
           <IconKey size={18} />
         </ActionIcon>
       </Tooltip>
-      <Button variant="subtle" size="xs" leftSection={<IconLogout size={16} />} onClick={logout}>
+      <Button variant="subtle" size="xs" leftSection={<IconLogout size={16} />} onClick={logout} style={{ flexShrink: 0 }}>
         Log out
       </Button>
       {passwordOpened && <ChangePasswordModal onClose={closePassword} />}

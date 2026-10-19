@@ -160,11 +160,11 @@ export function NewSalePage() {
           {cart.length === 0 ? (
             <Text c="dimmed" p="lg">The cart is empty: add products above.</Text>
           ) : (
-            <Table.ScrollContainer minWidth={560}>
+            <Table.ScrollContainer minWidth={640}>
               <Table verticalSpacing="sm" horizontalSpacing="md">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Product</Table.Th>
+                    <Table.Th miw={220}>Product</Table.Th>
                     <Table.Th ta="right">Unit price</Table.Th>
                     <Table.Th w={130}>Quantity</Table.Th>
                     <Table.Th ta="right">Line total</Table.Th>
@@ -213,7 +213,7 @@ export function NewSalePage() {
         </Card>
       </Stack>
 
-      <Paper withBorder p="md" className="ts-till-ticket" aria-label="Ticket">
+      <Paper withBorder p="md" className="ts-till-ticket">
         <Stack gap="md">
           <Select
             label="Customer"

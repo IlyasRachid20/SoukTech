@@ -86,21 +86,27 @@ table,
   position: sticky;
   top: 16px;
 }
-/* Below 1024 px the ticket goes under the lines, its total and button pinned to the bottom */
+/* Below 1024 px the ticket goes under the lines, and its total and button stay pinned to the
+   bottom of the screen. The ticket card and its stack step aside (display: contents) so the pay
+   block is a direct part of the till's grid: a sticky element can't leave the box it sits in */
 @media (max-width: 63.99em) {
   .ts-till {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ts-till-ticket {
-    position: static;
+  .ts-till-ticket,
+  .ts-till-ticket > .mantine-Stack-root {
+    display: contents;
   }
   .ts-till-pay {
     position: sticky;
     bottom: 0;
+    z-index: 2;
     background: var(--mantine-color-body);
-    padding-block: 12px;
+    padding: 12px 16px;
     padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    margin-inline: -16px;
     border-top: 1px solid var(--mantine-color-gray-4);
+    box-shadow: 0 -4px 16px rgb(21 25 34 / 0.08);
   }
 }
 
