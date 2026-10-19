@@ -1,6 +1,6 @@
 # TechShop design system
 
-Status: **draft, 19 Oct 2026**, pending review. The illustrated brief (palette, type specimens, screen sketches, states, page inventory) is kept privately, outside this repository. This file keeps the decisions the code must follow.
+Status: **approved 19 Oct 2026**. Step 2a (theme, fonts, sidebar, till shell) is built; labels stay in English until step 2b. The illustrated brief (palette, type specimens, screen sketches, states, page inventory) is kept privately, outside this repository. This file keeps the decisions the code must follow.
 
 ## Who it is for
 
@@ -50,7 +50,9 @@ Rules: cobalt never shows stock state; every stock state has a word and a dot, n
 - **Desktop (≥ 1200 px)**: graphite sidebar, 240 px, in groups. Vente (Caisse, Ventes, Commandes en ligne, Clients) · Catalogue (Produits, Catégories, Marques, Import / Export) · Stock (Mouvements, Fournisseurs, Réceptions) · Pilotage (Tableau de bord, Rapports) · Administration (Utilisateurs, Paramètres). A role's unusable items are hidden.
 - **Tablet (768–1199 px)**: 64 px icon rail with tooltips; till keeps two columns (ticket 320 px); 44 px targets.
 - **Phone (< 768 px)**: top bar + drawer; owner views first (Tableau de bord, Commandes à confirmer, Stock bas).
-- **Caisse** is a focus mode without the sidebar. The scan field keeps the focus, so a USB scanner adds lines without a click. Keys: F2 search, + / − quantity, Suppr remove, F4 discount, F9 take payment, Échap leave.
+- **Caisse** is a focus mode without the sidebar. The scan field keeps the focus, so a USB scanner adds lines without a click. Keys: F2 search, + / − quantity, Suppr remove, F4 discount, F9 take payment.
+  - Built so far (step 2a): focus mode, F2, F9, the confirmation before leaving with a sale in progress. Quantity keys, F4 and payment come with step 4.
+  - **Échap is not a "leave" key**: it already closes dropdowns and dialogs, and one press too many would leave the till. Leaving is the "Back-office" button, which asks first when a sale is in progress.
 - French routes (`/admin/caisse`, `/admin/produits`, …) with redirects from the current English ones.
 
 ## States (French copy as shipped)

@@ -268,16 +268,84 @@ describe('new sale', () => {
     expect(await screen.findByText('Could not load: Internal server error')).toBeInTheDocument()
   })
 
-  it('highlights only "New sale" in the menu on the new sale page', async () => {
+  it('opens the till in focus mode: no menu, a way back, the account controls', async () => {
     loggedInAs('CASHIER')
     mockApi(shop)
     renderApp('/admin/sales/new')
 
-    expect(await screen.findByRole('link', { name: 'New sale' })).toHaveAttribute('data-active')
-    const sales = screen.getByRole('link', { name: 'Sales' })
-    expect(sales).not.toHaveAttribute('data-active')
-    // React Router's NavLink would also mark /sales as current on /sales/new
-    expect(sales).not.toHaveAttribute('aria-current')
+    expect(await screen.findByRole('heading', { name: 'New sale' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Sales' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back-office' })).toHaveAttribute('href', '/admin')
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    // The cursor starts in the product search, ready for the first product
+    await waitFor(() => expect(screen.getByLabelText('Add a product', { selector: 'input' })).toHaveFocus())
+  })
+
+  it('completes the sale with F9, even while the cursor is in a field', async () => {
+    loggedInAs('CASHIER')
+    const calls = mockApi({ ...shop, 'POST /api/sales': [201, { id: 43, items: [], total: 9599.8 }] })
+    renderApp('/admin/sales/new')
+    await fillCart()
+
+    await userEvent.keyboard('{F9}')
+
+    await waitFor(() => expect(calls.filter((c) => c.method === 'POST' && c.url === '/api/sales')).toHaveLength(1))
+    expect(await screen.findByText('Sale #43 recorded')).toBeInTheDocument()
+  })
+
+  it('does nothing on F9 while the sale is incomplete', async () => {
+    loggedInAs('CASHIER')
+    const calls = mockApi(shop)
+    renderApp('/admin/sales/new')
+    await userEvent.click(await screen.findByLabelText('Add a product', { selector: 'input' }))
+    await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
+
+    await userEvent.keyboard('{F9}')
+
+    expect(screen.getByText('Choose the customer to complete the sale.')).toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+  })
+
+  it('puts the cursor back in the product search with F2', async () => {
+    loggedInAs('CASHIER')
+    mockApi(shop)
+    renderApp('/admin/sales/new')
+    await userEvent.click(await screen.findByLabelText('Customer', { selector: 'input' }))
+    expect(screen.getByLabelText('Customer', { selector: 'input' })).toHaveFocus()
+
+    await userEvent.keyboard('{F2}')
+
+    expect(screen.getByLabelText('Add a product', { selector: 'input' })).toHaveFocus()
+  })
+
+  it('asks before leaving the till with a sale in progress', async () => {
+    loggedInAs('CASHIER')
+    mockApi({ ...shop, 'GET /api/products/low-stock': [200, page([])] })
+    const { router } = renderApp('/admin/sales/new')
+    await userEvent.click(await screen.findByLabelText('Add a product', { selector: 'input' }))
+    await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
+
+    await userEvent.click(screen.getByRole('link', { name: 'Back-office' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Leave the till?' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Stay on the till' }))
+    expect(router.state.location.pathname).toBe('/admin/sales/new')
+    expect(screen.getByLabelText('Quantity of USB-C Cable')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Back-office' }))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Discard the sale and leave' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
+  })
+
+  it('leaves the till without asking when no sale is in progress', async () => {
+    loggedInAs('CASHIER')
+    mockApi({ ...shop, 'GET /api/products/low-stock': [200, page([])] })
+    const { router } = renderApp('/admin/sales/new')
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Back-office' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('tells the cashier when a product price was just reduced', async () => {
@@ -452,6 +520,21 @@ describe('customers and users', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add customer' }))
 
     expect(await within(dialog).findByText('Email ahmed@test.com is already used by another customer')).toBeInTheDocument()
+  })
+
+  it('groups the menu, and hides the groups a cashier has nothing to open in', async () => {
+    loggedInAs('CASHIER')
+    mockApi({ 'GET /api/customers': [200, page([])] })
+    renderApp('/admin/customers')
+
+    const menu = await screen.findByRole('navigation', { name: 'Main menu' })
+    for (const group of ['Sales', 'Catalog', 'Stock', 'Overview']) {
+      expect(within(menu).getByText(group, { selector: '.ts-nav-group-label' })).toBeInTheDocument()
+    }
+    expect(within(menu).queryByText('Administration')).not.toBeInTheDocument()
+    expect(within(menu).getByRole('link', { name: 'Customers' })).toHaveAttribute('data-active')
+    // "Sales" is only active on the sales list itself
+    expect(within(menu).getByRole('link', { name: 'Sales' })).not.toHaveAttribute('data-active')
   })
 
   it('keeps cashiers out of user management', async () => {

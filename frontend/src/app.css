@@ -1,0 +1,114 @@
+/* TechShop rules that the Mantine theme can't express (see docs/DESIGN.md) */
+
+/* Amounts and quantities line up in columns */
+table,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Form fields get a visible edge (3.1:1); focus and error keep Mantine's own colours */
+.mantine-Input-input:not([data-error]):not(:focus):not(:focus-within) {
+  border-color: var(--mantine-color-gray-5);
+}
+
+/* ---- Back-office sidebar: graphite, links in groups ---- */
+.ts-nav {
+  background: var(--mantine-color-graphite-9);
+  color: var(--mantine-color-graphite-0);
+  border-inline-end: 0;
+}
+.ts-nav-group + .ts-nav-group {
+  margin-top: 12px;
+}
+.ts-nav-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mantine-color-graphite-2);
+  padding: 4px 12px 6px;
+}
+.ts-nav .mantine-NavLink-root {
+  color: var(--mantine-color-graphite-0);
+  border-radius: var(--mantine-radius-sm);
+}
+.ts-nav .mantine-NavLink-root:hover {
+  background: var(--mantine-color-graphite-7);
+}
+.ts-nav .mantine-NavLink-root[data-active] {
+  background: var(--mantine-color-graphite-6);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--mantine-color-brand-4);
+}
+.ts-nav .mantine-NavLink-root:focus-visible {
+  outline: 2px solid var(--mantine-color-brand-3);
+  outline-offset: -2px;
+}
+
+/* Tablet (768-1199 px): the sidebar folds to an icon rail, names in tooltips */
+@media (min-width: 48em) and (max-width: 74.99em) {
+  .ts-nav .mantine-NavLink-body,
+  .ts-nav .mantine-NavLink-section[data-position='right'],
+  .ts-nav-group-label {
+    display: none;
+  }
+  .ts-nav .mantine-NavLink-root {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .ts-nav .mantine-NavLink-section[data-position='left'] {
+    margin-inline-end: 0;
+  }
+  .ts-nav-group + .ts-nav-group {
+    border-top: 1px solid var(--mantine-color-graphite-6);
+    padding-top: 12px;
+  }
+}
+
+/* ---- Till (focus mode) ---- */
+.ts-till-bar {
+  background: var(--mantine-color-graphite-9);
+  color: var(--mantine-color-graphite-0);
+}
+.ts-till-bar .mantine-Button-root[data-variant='subtle'] {
+  color: var(--mantine-color-graphite-0);
+}
+.ts-till-bar .mantine-Button-root[data-variant='subtle']:hover {
+  background: var(--mantine-color-graphite-7);
+}
+.ts-till {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+.ts-till-ticket {
+  position: sticky;
+  top: 16px;
+}
+/* Below 1024 px the ticket goes under the lines, its total and button pinned to the bottom */
+@media (max-width: 63.99em) {
+  .ts-till {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ts-till-ticket {
+    position: static;
+  }
+  .ts-till-pay {
+    position: sticky;
+    bottom: 0;
+    background: var(--mantine-color-body);
+    padding-block: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--mantine-color-gray-4);
+  }
+}
+
+kbd.ts-kbd {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+  opacity: 0.85;
+}

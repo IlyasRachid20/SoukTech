@@ -4,6 +4,7 @@ import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './layout/AppLayout'
+import { TillLayout } from './layout/TillLayout'
 import { LoginPage } from './pages/LoginPage'
 import { StoreLayout } from './store/StoreLayout'
 
@@ -48,6 +49,16 @@ export const routes = [
     ],
   },
   { path: '/admin/login', element: <LoginPage /> },
+  // The till opens in focus mode, outside the back-office layout
+  {
+    path: '/admin/sales/new',
+    element: (
+      <RequireAuth>
+        <TillLayout />
+      </RequireAuth>
+    ),
+    children: [{ index: true, element: <NewSalePage /> }],
+  },
   {
     path: '/admin',
     element: (
@@ -57,7 +68,6 @@ export const routes = [
     ),
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: 'sales/new', element: <NewSalePage /> },
       { path: 'sales', element: <SalesPage /> },
       { path: 'orders', element: <OrdersPage /> },
       { path: 'products', element: <ProductsPage /> },
