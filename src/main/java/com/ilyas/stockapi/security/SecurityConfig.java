@@ -21,8 +21,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -55,7 +53,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-            JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+            AccountJwtConverter accountJwtConverter) throws Exception {
         http
                 // Clients send a token on every request instead of a session cookie, so there is
                 // no session to protect against CSRF and nothing to store on the server
@@ -64,6 +62,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public: logging in, the health check and the API documentation
                         .requestMatchers(PUBLIC_PATHS).permitAll()
+                        // Everyone who is logged in can change their own password
+                        .requestMatchers(HttpMethod.POST, "/api/auth/password").authenticated()
                         // Only admins manage user accounts
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
@@ -86,7 +86,8 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(ignoringPublicPaths())
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                        // Each token is checked against its account: see AccountJwtConverter
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(accountJwtConverter))
                         .authenticationEntryPoint(unauthorized())
                         .accessDeniedHandler(forbidden()))
                 .exceptionHandling(errors -> errors
@@ -133,17 +134,6 @@ public class SecurityConfig {
     @Bean
     public JwtDecoder jwtDecoder(SecretKey jwtSigningKey) {
         return NimbusJwtDecoder.withSecretKey(jwtSigningKey).macAlgorithm(MacAlgorithm.HS256).build();
-    }
-
-    // The token's "roles" claim (e.g. ["ADMIN"]) becomes the authority ROLE_ADMIN
-    @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
-        roles.setAuthoritiesClaimName("roles");
-        roles.setAuthorityPrefix("ROLE_");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(roles);
-        return converter;
     }
 
     // Public paths don't read the Authorization header at all. Otherwise an expired or broken

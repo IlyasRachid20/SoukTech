@@ -66,10 +66,14 @@ public class ApiErrorHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.CONFLICT, ex.getMessage());
     }
 
-    // e.g. too many orders from the same address in an hour
+    // e.g. too many orders from the same address in an hour, or too many failed logins
     @ExceptionHandler(com.ilyas.stockapi.exception.TooManyRequestsException.class)
-    public ResponseEntity<Object> handleTooManyRequests(RuntimeException ex) {
-        return error(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    public ResponseEntity<Object> handleTooManyRequests(com.ilyas.stockapi.exception.TooManyRequestsException ex) {
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS);
+        if (ex.getRetryAfterSeconds() != null) {
+            response.header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()));
+        }
+        return response.body(Map.of("error", ex.getMessage()));
     }
 
     @ExceptionHandler(BadRequestException.class)

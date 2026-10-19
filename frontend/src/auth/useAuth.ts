@@ -14,6 +14,8 @@ export interface AuthValue {
   session: Session | null
   isAdmin: boolean
   login: (username: string, password: string) => Promise<void>
+  // Changes the logged-in user's password; the API answers with a new token, since older ones stop working
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
   logout: () => void
 }
 

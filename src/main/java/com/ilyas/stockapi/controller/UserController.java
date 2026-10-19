@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.controller;
 
+import com.ilyas.stockapi.dto.PasswordResetRequest;
 import com.ilyas.stockapi.dto.UserRequest;
 import com.ilyas.stockapi.dto.UserResponse;
 import com.ilyas.stockapi.service.UserService;
@@ -34,6 +35,15 @@ public class UserController {
         return userService.create(request);
     }
 
+    // Tokens the user got with the old password stop working at once
+    @PutMapping("/{id}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@PathVariable Long id, @Valid @RequestBody PasswordResetRequest request,
+            Authentication authentication) {
+        userService.resetPassword(id, request.password(), authentication.getName());
+    }
+
+    // The user's tokens stop working at once (AccountJwtConverter)
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id, Authentication authentication) {
