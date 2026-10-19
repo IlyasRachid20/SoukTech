@@ -1,7 +1,7 @@
 import { Button, Group, Modal, PasswordInput, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
-import { api, ApiError } from '../api/client'
+import { api } from '../api/client'
 import type { User } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { t } from '../i18n'
@@ -28,16 +28,8 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       notifySuccess(t.password.changed)
       onClose()
     },
-    // The API's 400s name the field they are about
-    onError: (error) => {
-      if (error instanceof ApiError && error.message.startsWith('The current password')) {
-        form.setFieldError('currentPassword', error.message)
-      } else if (error instanceof ApiError && error.message.startsWith('The new password')) {
-        form.setFieldError('newPassword', error.message)
-      } else {
-        showApiErrors(form, error)
-      }
-    },
+    // A wrong current password, or the same one again: the API names the field, shown under it
+    onError: (error) => showApiErrors(form, error),
   })
 
   return (

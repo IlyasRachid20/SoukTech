@@ -105,6 +105,6 @@ public class ShopService {
         return categoryRepository.findAll().stream()
                 .filter(category -> Slugs.of(category.getName()).equals(slug))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("No category '" + slug + "' in the shop"));
+                .orElseThrow(() -> new NotFoundException("error.shop.unknownCategory", slug));
     }
 }

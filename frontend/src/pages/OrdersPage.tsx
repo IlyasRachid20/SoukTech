@@ -7,7 +7,7 @@ import { api } from '../api/client'
 import type { OrderDetail, OrderStatus, OrderSummary, Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
-import { formatDateTime, formatMoney } from '../utils/format'
+import { formatActor, formatDateTime, formatMoney } from '../utils/format'
 import { notifyError, notifySuccess } from '../utils/notify'
 import { ORDER_STATUS } from '../utils/orderStatus'
 import { useRefreshStock } from '../utils/refresh'
@@ -177,7 +177,7 @@ function OrderPanel({ id }: { id: number }) {
           <Timeline active={order.data.history.length - 1} bulletSize={14} lineWidth={2}>
             {order.data.history.map((step, index) => (
               <Timeline.Item key={index} title={ORDER_STATUS[step.status].label}>
-                <Text size="xs" c="dimmed">{formatDateTime(step.changedAt)} · {step.changedBy}</Text>
+                <Text size="xs" c="dimmed">{formatDateTime(step.changedAt)} · {formatActor(step.changedBy)}</Text>
                 {step.note && <Text size="sm">{step.note}</Text>}
               </Timeline.Item>
             ))}

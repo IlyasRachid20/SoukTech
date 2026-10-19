@@ -1,4 +1,4 @@
-import { LOCALE } from '../i18n'
+import { LOCALE, t } from '../i18n'
 
 // Display helpers. Prices in the API are plain numbers in dirhams.
 // Shown as "9 500,00 DH", as Moroccan shops write them (docs/DESIGN.md); exports and the API keep "MAD"
@@ -24,6 +24,9 @@ export const formatDateTime = (instant: string) => dateTime.format(new Date(inst
 export const formatDay = (day: string) => shortDay.format(new Date(`${day}T00:00:00Z`))
 
 export const signed = (value: number) => (value > 0 ? `+${value}` : String(value))
+
+// Who made a change: a username, or the API's name for the shop's visitors and automatic work
+export const formatActor = (name: string) => t.common.actors[name] ?? name
 
 // The reduction shown next to a struck-through price: 9999 -> 9500 is 5%
 export const reductionPercent = (price: number, previousPrice: number) => Math.round((1 - price / previousPrice) * 100)

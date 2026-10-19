@@ -31,6 +31,8 @@ export const fr = {
     free: 'Offerte',
     was: 'Avant ',
     uncategorized: 'Sans catégorie',
+    // The API's names for changes nobody logged in made: shown in the interface's language
+    actors: { 'online shop': 'Boutique en ligne', system: 'Automatique' } as Record<string, string>,
   },
 
   nav: {

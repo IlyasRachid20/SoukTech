@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysAgo, formatCompact, formatDay, formatMoney, reductionPercent, signed } from './format'
+import { daysAgo, formatActor, formatCompact, formatDay, formatMoney, reductionPercent, signed } from './format'
 
 describe('format', () => {
   // French formats use no-break spaces: a narrow one (U+202F) between thousands, and a normal one
@@ -26,6 +26,12 @@ describe('format', () => {
   it('rounds price reductions to whole percents', () => {
     expect(reductionPercent(9500, 9999)).toBe(5)
     expect(reductionPercent(129, 149)).toBe(13)
+  })
+
+  it("names who made a change, in French for the API's own names", () => {
+    expect(formatActor('online shop')).toBe('Boutique en ligne')
+    expect(formatActor('system')).toBe('Automatique')
+    expect(formatActor('sara')).toBe('sara')
   })
 
   it('signs stock changes', () => {

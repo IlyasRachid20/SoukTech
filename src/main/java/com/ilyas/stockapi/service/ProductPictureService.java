@@ -47,13 +47,13 @@ public class ProductPictureService {
         Product product = productRepository.findById(productId).orElseThrow(NotFoundException::new);
         List<ProductImage> pictures = imageRepository.findByProductIdOrderBySortOrderAscIdAsc(productId);
         if (pictures.size() >= MAX_PICTURES) {
-            throw new ConflictException("A product can have " + MAX_PICTURES + " pictures at most: delete one first");
+            throw new ConflictException("error.picture.tooMany", MAX_PICTURES);
         }
         if (size == 0) {
-            throw new BadRequestException("The file is empty");
+            throw new BadRequestException("error.picture.empty");
         }
         if (size > MAX_UPLOAD_BYTES) {
-            throw new BadRequestException("The file is too large: 10 MB at most");
+            throw new BadRequestException("error.picture.tooLarge");
         }
 
         Pictures.Jpeg jpeg;

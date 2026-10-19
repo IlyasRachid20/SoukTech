@@ -5,7 +5,7 @@ import { api } from '../api/client'
 import type { MovementType, Page, StockMovement } from '../api/types'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
-import { formatDateTime, signed } from '../utils/format'
+import { formatActor, formatDateTime, signed } from '../utils/format'
 
 const TYPES: { value: MovementType; label: string; color: string }[] = [
   { value: 'INITIAL', label: t.stock.types.INITIAL, color: 'gray' },
@@ -65,7 +65,7 @@ export function StockHistoryPage() {
                     <Table.Td ta="right" c={m.quantityChange < 0 ? 'red' : 'green'} fw={600}>{signed(m.quantityChange)}</Table.Td>
                     <Table.Td ta="right">{m.quantityAfter}</Table.Td>
                     <Table.Td>{m.reason ?? ''}</Table.Td>
-                    <Table.Td>{m.createdBy}</Table.Td>
+                    <Table.Td>{formatActor(m.createdBy)}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>

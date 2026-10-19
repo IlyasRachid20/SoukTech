@@ -76,20 +76,20 @@ async function pick(page: Page, field: string, option: RegExp) {
 test('a cashier sells two products in one sale and the stock goes down', async ({ page }) => {
   await logIn(page, cashier)
   const phonesBefore = await stockOf(page, 'Galaxy S26')
-  const cablesBefore = await stockOf(page, 'USB-C Cable 1m')
+  const cablesBefore = await stockOf(page, 'Câble USB-C 1 m')
 
   await page.getByRole('link', { name: 'Caisse' }).click()
   await pick(page, 'Client', /Sara El Idrissi/)
   await pick(page, 'Ajouter un produit', /Galaxy S26/)
-  await pick(page, 'Ajouter un produit', /USB-C Cable 1m/)
-  await page.getByLabel('Quantité de USB-C Cable 1m').fill('2')
+  await pick(page, 'Ajouter un produit', /Câble USB-C 1 m/)
+  await page.getByLabel('Quantité de Câble USB-C 1 m').fill('2')
   await expect(page.getByText(/Total : 9\s599,80\sDH/)).toBeVisible()
   await page.getByRole('button', { name: 'Encaisser' }).click()
 
   // The confirmation box (the pop-up notification also says "Vente n° N enregistrée : ... DH")
   await expect(page.getByText(/^Vente n° \d+ enregistrée$/)).toBeVisible()
   expect(await stockOf(page, 'Galaxy S26')).toBe(phonesBefore - 1)
-  expect(await stockOf(page, 'USB-C Cable 1m')).toBe(cablesBefore - 2)
+  expect(await stockOf(page, 'Câble USB-C 1 m')).toBe(cablesBefore - 2)
 
   // The stock history shows both lines, made by the cashier
   await page.goto('/admin/mouvements')
@@ -119,14 +119,14 @@ test('an admin sees the reports and restocks a product', async ({ page }) => {
 
   // Unique per run, so the test finds its own restock even when run again on the same data
   const reason = `E2E delivery ${Date.now()}`
-  const before = await stockOf(page, 'Phone Case')
-  await page.getByRole('button', { name: 'Actions pour Phone Case' }).click()
+  const before = await stockOf(page, 'Coque de téléphone')
+  await page.getByRole('button', { name: 'Actions pour Coque de téléphone' }).click()
   await page.getByRole('menuitem', { name: 'Réception de stock' }).click()
   await page.getByLabel('Quantité reçue').fill('12')
   await page.getByLabel('Motif (facultatif)').fill(reason)
   await page.getByRole('button', { name: 'Ajouter au stock' }).click()
 
-  await expect(page.getByText(`Phone Case : ${before + 12} en stock`)).toBeVisible()
+  await expect(page.getByText(`Coque de téléphone : ${before + 12} en stock`)).toBeVisible()
   await page.goto('/admin/mouvements')
   await expect(page.getByRole('row').filter({ hasText: reason })).toContainText('admin')
 })
@@ -134,13 +134,13 @@ test('an admin sees the reports and restocks a product', async ({ page }) => {
 test('the products of the demo shop are filed in categories', async ({ page }) => {
   await logIn(page, cashier)
   await page.goto('/admin/produits')
-  await expect(page.getByRole('row').filter({ hasText: 'Galaxy S26' })).toContainText('Phones')
+  await expect(page.getByRole('row').filter({ hasText: 'Galaxy S26' })).toContainText('Téléphones')
 
   await pick(page, 'Catégorie', /^Protection$/)
 
   await expect(page).toHaveURL(/category=\d+/)
-  await expect(page.getByRole('cell', { name: 'Phone Case', exact: true })).toBeVisible()
-  await expect(page.getByRole('cell', { name: 'Screen Protector', exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Coque de téléphone', exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: "Protection d'écran", exact: true })).toBeVisible()
   await expect(page.getByRole('cell', { name: 'Galaxy S26', exact: true })).toHaveCount(0)
 })
 
@@ -148,11 +148,11 @@ test('recent price drops show the old price struck through', async ({ page }) =>
   await logIn(page, cashier)
   await page.goto('/admin/produits')
 
-  // In the demo month the phone went from 9 999 to 9 500 and the case from 149 to 129
+  // In the demo month the phone went from 9 999 to 9 500 and the case (coque) from 149 to 129
   const phone = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Galaxy S26', exact: true }) })
   await expect(phone).toContainText(/9\s999,00/)
   await expect(phone).toContainText(/-5\s%/)
-  const phoneCase = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Phone Case', exact: true }) })
+  const phoneCase = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Coque de téléphone', exact: true }) })
   await expect(phoneCase).toContainText(/-13\s%/)
 })
 
@@ -184,8 +184,8 @@ test('a visitor browses the shop and fills a cart without logging in', async ({ 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Téléphones et accessoires/ })).toBeVisible()
 
-  await page.getByRole('link', { name: /Phones \d+ produits/ }).click()
-  await expect(page.getByRole('heading', { name: 'Phones', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: /Téléphones \d+ produits/ }).click()
+  await expect(page.getByRole('heading', { name: 'Téléphones', level: 1 })).toBeVisible()
   await page.getByRole('link', { name: 'Redmi Note 15' }).click()
   await expect(page).toHaveURL(/\/p\/\d+-redmi-note-15$/)
 
@@ -202,7 +202,7 @@ test('a visitor browses the shop and fills a cart without logging in', async ({ 
 
 test('a visitor orders with cash on delivery, then tracks the order', async ({ page }) => {
   const phone = uniquePhone()
-  const number = await placeOrder(page, 'USB-C Cable 1m', 'chargers-cables', phone)
+  const number = await placeOrder(page, 'Câble USB-C 1 m', 'chargeurs-et-cables', phone)
   await expect(page).toHaveURL(new RegExp(`/commande/${number}$`))
   await expect(page.getByRole('button', { name: 'Panier, 0 article' })).toBeVisible()
 
@@ -212,7 +212,7 @@ test('a visitor orders with cash on delivery, then tracks the order', async ({ p
 
 test('the staff confirms, ships and delivers an online order, and the customer sees each step', async ({ page }) => {
   const phone = uniquePhone()
-  const number = await placeOrder(page, 'Screen Protector', 'protection', phone)
+  const number = await placeOrder(page, "Protection d'écran", 'protection', phone)
 
   await logIn(page, cashier)
   await page.getByRole('link', { name: /^Commandes/ }).click()
@@ -231,14 +231,14 @@ test('the staff confirms, ships and delivers an online order, and the customer s
 
 test('a product hidden by an admin disappears from the shop', async ({ page }) => {
   await logIn(page, admin)
-  await showInShop(page, 'Screen Protector', false)
-  await page.goto('/boutique?search=screen')
+  await showInShop(page, "Protection d'écran", false)
+  await page.goto('/boutique?search=écran')
   await expect(page.getByText('Aucun produit trouvé. Essayez une autre recherche ou une autre catégorie.')).toBeVisible()
 
   // Shown again, so the test can run again on the same data
-  await showInShop(page, 'Screen Protector', true)
-  await page.goto('/boutique?search=screen')
-  await expect(page.getByRole('link', { name: 'Screen Protector' })).toBeVisible()
+  await showInShop(page, "Protection d'écran", true)
+  await page.goto('/boutique?search=écran')
+  await expect(page.getByRole('link', { name: "Protection d'écran" })).toBeVisible()
 })
 
 test('pages survive a browser refresh, and logging out ends the session', async ({ page }) => {

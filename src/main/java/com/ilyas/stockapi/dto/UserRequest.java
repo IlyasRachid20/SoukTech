@@ -11,7 +11,7 @@ import java.util.Locale;
 /** Body of POST /api/users (ADMIN only). */
 public record UserRequest(
         @NotBlank @Size(min = 3, max = 50)
-        @Pattern(regexp = "[a-z0-9._-]+", message = "may only contain letters, digits, '.', '_' and '-'")
+        @Pattern(regexp = "[a-z0-9._-]+", message = "{validation.username.pattern}")
         String username,
         // BCrypt only uses the first 72 bytes of a password
         @NotBlank @Size(min = 8, max = 72) String password,

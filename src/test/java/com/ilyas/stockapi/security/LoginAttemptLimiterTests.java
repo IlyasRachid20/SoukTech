@@ -28,9 +28,12 @@ class LoginAttemptLimiterTests {
 		// From any address: changing address doesn't help a guesser
 		assertThatThrownBy(() -> limiter.begin("sara", "10.0.0.4"))
 				.isInstanceOf(TooManyRequestsException.class)
-				.hasMessage("Too many failed login attempts: try again in 10 minutes")
-				.extracting(e -> ((TooManyRequestsException) e).getRetryAfterSeconds())
-				.isEqualTo(600L);
+				.satisfies(e -> {
+					TooManyRequestsException blocked = (TooManyRequestsException) e;
+					assertThat(blocked.getCode()).isEqualTo("error.login.tooManyAttempts");
+					assertThat(blocked.getArgs()).containsExactly(10L);
+					assertThat(blocked.getRetryAfterSeconds()).isEqualTo(600L);
+				});
 
 		// 15 minutes after the first failure, one attempt is free again
 		clock.advance(Duration.ofMinutes(10));
@@ -77,9 +80,11 @@ class LoginAttemptLimiterTests {
 		clock.advance(Duration.ofMinutes(15).minusMillis(1));
 
 		assertThatThrownBy(() -> limiter.begin("sara", "10.0.0.1"))
-				.hasMessage("Too many failed login attempts: try again in 1 minute")
-				.extracting(e -> ((TooManyRequestsException) e).getRetryAfterSeconds())
-				.isEqualTo(1L);
+				.satisfies(e -> {
+					TooManyRequestsException blocked = (TooManyRequestsException) e;
+					assertThat(blocked.getArgs()).containsExactly(1L);
+					assertThat(blocked.getRetryAfterSeconds()).isEqualTo(1L);
+				});
 	}
 
 	// A failed login: the attempt is counted and never marked as succeeded

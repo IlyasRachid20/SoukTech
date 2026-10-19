@@ -1,5 +1,7 @@
 package com.ilyas.stockapi.service;
 
+import org.springframework.context.MessageSourceResolvable;
+import com.ilyas.stockapi.i18n.Texts;
 import com.ilyas.stockapi.dto.OrderResponses.OrderDetail;
 import com.ilyas.stockapi.dto.OrderResponses.OrderSummary;
 import com.ilyas.stockapi.dto.OrderResponses.StatusRequest;
@@ -36,10 +38,14 @@ public class OrderManagementService {
     private final SaleService saleService;
     private final OrderStatusService statuses;
 
-    public OrderManagementService(SaleRepository saleRepository, SaleService saleService, OrderStatusService statuses) {
+    private final Texts texts;
+
+    public OrderManagementService(SaleRepository saleRepository, SaleService saleService, OrderStatusService statuses,
+            Texts texts) {
         this.saleRepository = saleRepository;
         this.saleService = saleService;
         this.statuses = statuses;
+        this.texts = texts;
     }
 
     // status and search (order number, name or phone digits) are optional
@@ -83,11 +89,11 @@ public class OrderManagementService {
         Sale sale = onlineOrder(saleRepository.findByIdForUpdate(id).orElse(null));
         SaleStatus target = request.status();
         if (!sale.getStatus().next().contains(target)) {
-            throw new ConflictException("Order " + sale.getOrderNumber() + " is " + label(sale.getStatus())
-                    + " and can't become " + label(target));
+            throw new ConflictException("error.order.transition", sale.getOrderNumber(), status(sale.getStatus()), status(target));
         }
         if (target.returnsStock()) {
-            saleService.putBackInStock(sale, "Order " + sale.getOrderNumber() + " " + label(target));
+            // The stock history says why, in the shop's language: "Commande TS-7K3F9Q annulée"
+            saleService.putBackInStock(sale, texts.forShop("stock.reason.order", sale.getOrderNumber(), status(target)));
         }
         statuses.record(sale, target, request.note());
         return detail(sale);
@@ -112,7 +118,8 @@ public class OrderManagementService {
         return sale;
     }
 
-    private static String label(SaleStatus status) {
-        return status.name().toLowerCase(Locale.ROOT);
+    // What a status is called inside a sentence, in the sentence's language ("annulée", "cancelled")
+    private static MessageSourceResolvable status(SaleStatus status) {
+        return Texts.nested("order.status." + status.name());
     }
 }

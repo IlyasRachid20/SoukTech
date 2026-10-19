@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCategories } from '../api/categories'
 import { api } from '../api/client'
 import type { PriceChange, Product } from '../api/types'
-import { formatDateTime, formatMoney } from '../utils/format'
+import { formatActor, formatDateTime, formatMoney } from '../utils/format'
 import { QueryState } from './QueryState'
 import { t } from '../i18n'
 import { notifySuccess, showApiErrors } from '../utils/notify'
@@ -112,7 +112,7 @@ export function PriceHistoryModal({ onClose, product }: { onClose: () => void; p
                   <Table.Td>{formatDateTime(c.changedAt)}</Table.Td>
                   <Table.Td ta="right">{formatMoney(c.oldPrice)}</Table.Td>
                   <Table.Td ta="right" c={c.newPrice < c.oldPrice ? 'green.8' : 'red.8'}>{formatMoney(c.newPrice)}</Table.Td>
-                  <Table.Td>{c.changedBy}</Table.Td>
+                  <Table.Td>{formatActor(c.changedBy)}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

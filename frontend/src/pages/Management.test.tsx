@@ -614,7 +614,7 @@ describe('customers and users', () => {
     loggedInAs('CASHIER')
     mockApi({
       'GET /api/products/low-stock': [200, page([])],
-      'POST /api/auth/password': [400, { error: 'The current password is incorrect' }],
+      'POST /api/auth/password': [400, { errors: { currentPassword: 'Le mot de passe actuel est incorrect' } }],
     })
     renderApp('/admin')
 
@@ -631,7 +631,7 @@ describe('customers and users', () => {
     await userEvent.type(within(dialog).getByLabelText('Nouveau mot de passe (encore)'), 'sara-password-2')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Changer le mot de passe' }))
 
-    expect(await within(dialog).findByText('The current password is incorrect')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Le mot de passe actuel est incorrect')).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('stock-api.session') ?? '{}')).toMatchObject({ token: 'token-123' })
   })
 })
