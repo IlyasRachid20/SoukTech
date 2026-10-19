@@ -8,6 +8,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { api, ApiError } from '../api/client'
 import { SHOP } from '../shop'
 import { formatMoney } from '../utils/format'
+import { t } from '../i18n'
 import { messageOf } from '../utils/notify'
 import { DeliveryLine } from './CartPage'
 import { useCart } from './cart/useCart'
@@ -16,7 +17,7 @@ import { deliveryFeeFor, type OrderView } from './types'
 
 // The order form: who and where. No account and no card: the customer pays cash on delivery.
 export function CheckoutPage() {
-  useDocumentTitle(`Checkout · ${SHOP.name}`)
+  useDocumentTitle(`${t.shop.checkout.title} · ${SHOP.name}`)
   const cart = useCart()
   const info = useShopInfo()
   const navigate = useNavigate()
@@ -24,10 +25,10 @@ export function CheckoutPage() {
   const form = useForm({
     initialValues: { name: '', phone: '', city: '', address: '', note: '' },
     validate: {
-      name: (v) => (v.trim() ? null : 'Enter your name'),
-      phone: (v) => (v.replace(/\D/g, '').length >= 9 ? null : 'Enter a phone number, e.g. 06 12 34 56 78'),
-      city: (v) => (v.trim() ? null : 'Enter your city'),
-      address: (v) => (v.trim() ? null : 'Enter the delivery address'),
+      name: (v) => (v.trim() ? null : t.shop.checkout.enterName),
+      phone: (v) => (v.replace(/\D/g, '').length >= 9 ? null : t.shop.checkout.enterPhone),
+      city: (v) => (v.trim() ? null : t.shop.checkout.enterCity),
+      address: (v) => (v.trim() ? null : t.shop.checkout.enterAddress),
     },
   })
 
@@ -56,19 +57,19 @@ export function CheckoutPage() {
 
   return (
     <Container size="lg" pt="xl">
-      <Title order={1} fz={30} mb="lg">Checkout</Title>
+      <Title order={1} fz={30} mb="lg">{t.shop.checkout.title}</Title>
       <form onSubmit={form.onSubmit((values) => placeOrder.mutate(values))}>
         <Grid gap="xl">
           <Grid.Col span={{ base: 12, md: 7 }}>
             <Card withBorder radius="lg" p="lg">
               <Stack>
-                <Text fw={700}>Delivery details</Text>
-                <TextInput label="Full name" autoComplete="name" {...form.getInputProps('name')} />
-                <TextInput label="Phone" description="We call you to confirm the order before shipping it" type="tel"
+                <Text fw={700}>{t.shop.checkout.details}</Text>
+                <TextInput label={t.shop.checkout.fullName} autoComplete="name" {...form.getInputProps('name')} />
+                <TextInput label={t.shop.checkout.phone} description={t.shop.checkout.phoneHint} type="tel"
                   autoComplete="tel" placeholder="06 12 34 56 78" {...form.getInputProps('phone')} />
-                <TextInput label="City" autoComplete="address-level2" placeholder="e.g. Casablanca" {...form.getInputProps('city')} />
-                <TextInput label="Address" autoComplete="street-address" {...form.getInputProps('address')} />
-                <Textarea label="Note for the delivery (optional)" placeholder="e.g. Call me when you arrive" rows={2} maxLength={500}
+                <TextInput label={t.shop.checkout.city} autoComplete="address-level2" placeholder={t.shop.checkout.cityPlaceholder} {...form.getInputProps('city')} />
+                <TextInput label={t.shop.checkout.address} autoComplete="street-address" {...form.getInputProps('address')} />
+                <Textarea label={t.shop.checkout.note} placeholder={t.shop.checkout.notePlaceholder} rows={2} maxLength={500}
                   {...form.getInputProps('note')} />
               </Stack>
             </Card>
@@ -77,7 +78,7 @@ export function CheckoutPage() {
           <Grid.Col span={{ base: 12, md: 5 }}>
             <Card withBorder radius="lg" p="lg">
               <Stack>
-                <Text fw={700}>Your order</Text>
+                <Text fw={700}>{t.shop.checkout.yourOrder}</Text>
                 {cart.lines.map((line) => (
                   <Group key={line.productId} justify="space-between" wrap="nowrap">
                     <Text size="sm">{line.quantity} × {line.name}</Text>
@@ -86,20 +87,20 @@ export function CheckoutPage() {
                 ))}
                 <Divider />
                 <Group justify="space-between">
-                  <Text c="dimmed">Items</Text>
+                  <Text c="dimmed">{t.shop.checkout.items}</Text>
                   <Text>{formatMoney(cart.subtotal)}</Text>
                 </Group>
                 {info.data && <DeliveryLine subtotal={cart.subtotal} deliveryFee={deliveryFee} freeFrom={info.data.freeDeliveryFrom} />}
                 <Divider />
                 <Group justify="space-between">
-                  <Text fw={700}>To pay on delivery</Text>
+                  <Text fw={700}>{t.shop.checkout.toPay}</Text>
                   <Text fw={800} fz="xl">{formatMoney(cart.subtotal + deliveryFee)}</Text>
                 </Group>
-                {error && <Alert color="red" title="The order was not placed">{error}</Alert>}
+                {error && <Alert color="red" title={t.shop.checkout.notPlaced}>{error}</Alert>}
                 <Button type="submit" size="md" loading={placeOrder.isPending} leftSection={<IconCash size={18} />}>
-                  Place order
+                  {t.shop.checkout.place}
                 </Button>
-                <Text size="xs" c="dimmed" ta="center">Cash on delivery: nothing to pay now.</Text>
+                <Text size="xs" c="dimmed" ta="center">{t.shop.checkout.nothingNow}</Text>
               </Stack>
             </Card>
           </Grid.Col>

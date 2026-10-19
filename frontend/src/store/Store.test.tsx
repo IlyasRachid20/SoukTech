@@ -35,11 +35,11 @@ describe('online shop', () => {
     const calls = mockApi(shopApi)
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { name: /Phones and accessories/ })).toBeInTheDocument()
-    const deals = (await screen.findByRole('heading', { name: 'Deals' })).closest('section')!
+    expect(await screen.findByRole('heading', { name: /Téléphones et accessoires/ })).toBeInTheDocument()
+    const deals = (await screen.findByRole('heading', { name: 'Offres' })).closest('section')!
     expect(within(deals).getByText('Galaxy S26')).toBeInTheDocument()
-    expect(within(deals).getByText('-5%')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Protection 2 products/ })).toHaveAttribute('href', '/shop?category=protection')
+    expect(within(deals).getByText(/^-5\s%$/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Protection 2 produits/ })).toHaveAttribute('href', '/shop?category=protection')
     // Only the public catalog is called, and without a token
     expect(calls.every((c) => c.url.startsWith('/api/shop/') && c.auth === null)).toBe(true)
   })
@@ -48,25 +48,25 @@ describe('online shop', () => {
     mockApi(shopApi)
     const { unmount } = renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Add Galaxy S26 to the cart' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter Galaxy S26 au panier' }))
 
-    const drawer = await screen.findByRole('dialog', { name: 'Your cart (1)' })
+    const drawer = await screen.findByRole('dialog', { name: 'Votre panier (1)' })
     expect(within(drawer).getByText('Galaxy S26')).toBeInTheDocument()
     expect(within(drawer).getAllByText(/9\s500,00\sDH/).length).toBeGreaterThan(0)
     expect(savedCart()).toMatchObject([{ productId: 1, quantity: 1, price: 9500 }])
 
     unmount()
     renderApp('/')
-    expect(await screen.findByRole('button', { name: 'Cart, 1 item' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Panier, 1 article' })).toBeInTheDocument()
   })
 
   it("can't add a product that's out of stock, or more than the shop allows", async () => {
     mockApi(shopApi)
     renderApp('/')
 
-    expect(await screen.findByRole('button', { name: 'iPhone 17 is out of stock' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'iPhone 17 est en rupture de stock' })).toBeDisabled()
     for (let i = 0; i < 3; i++) {
-      await userEvent.click(screen.getByRole('button', { name: 'Add Phone Case to the cart' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Ajouter Phone Case au panier' }))
     }
     // Only 2 left in the shop
     expect(savedCart()).toMatchObject([{ productId: 8, quantity: 2 }])
@@ -79,8 +79,8 @@ describe('online shop', () => {
     expect(await screen.findByRole('heading', { name: 'Phones' })).toBeInTheDocument()
     await waitFor(() => expect(calls.some((c) => c.url.startsWith('/api/shop/products?') && c.url.includes('category=phones'))).toBe(true))
 
-    await userEvent.click(screen.getByLabelText('Sort by', { selector: 'input' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Price: low to high' }))
+    await userEvent.click(screen.getByLabelText('Trier par', { selector: 'input' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Prix croissant' }))
 
     await waitFor(() => expect(router.state.location.search).toBe('?category=phones&sort=price%2Casc'))
     await waitFor(() => expect(calls.some((c) => c.url.includes('sort=price%2Casc'))).toBe(true))
@@ -100,12 +100,12 @@ describe('online shop', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/p/1-galaxy-s26'))
     expect(screen.getByText('Triple camera')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show picture 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Voir la photo 2' }))
     expect(screen.getByRole('img', { name: 'Galaxy S26' })).toHaveAttribute('src', '/api/images/5')
 
-    await userEvent.clear(screen.getByRole('textbox', { name: 'Quantity' }))
-    await userEvent.type(screen.getByRole('textbox', { name: 'Quantity' }), '2')
-    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Quantité' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Quantité' }), '2')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter au panier' }))
     expect(savedCart()).toMatchObject([{ productId: 1, quantity: 2 }])
   })
 
@@ -118,13 +118,13 @@ describe('online shop', () => {
     renderApp('/cart')
 
     // The price dropped since it was added, and one product left the shop
-    expect(await screen.findByText(/9\s500,00\sDH each/)).toBeInTheDocument()
-    expect(screen.getByText('No longer available')).toBeInTheDocument()
-    expect(screen.getByText('Remove the products that are no longer available to continue.')).toBeInTheDocument()
+    expect(await screen.findByText(/9\s500,00\sDH l'unité/)).toBeInTheDocument()
+    expect(screen.getByText("N'est plus disponible")).toBeInTheDocument()
+    expect(screen.getByText('Retirez les produits qui ne sont plus disponibles pour continuer.')).toBeInTheDocument()
     expect(calls.some((c) => c.url.includes('ids=1%2C99'))).toBe(true)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Remove Old Charger' }))
-    expect(screen.queryByText('No longer available')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer Old Charger' }))
+    expect(screen.queryByText("N'est plus disponible")).not.toBeInTheDocument()
   })
 
   it('places an order paid cash on delivery, shows the confirmation and empties the cart', async () => {
@@ -146,15 +146,15 @@ describe('online shop', () => {
     const { router } = renderApp('/checkout')
 
     // 258 DH of products: delivery is paid, and the page says how much more makes it free
-    expect(await screen.findByText(/add 242,00\sDH more/)).toBeInTheDocument()
+    expect(await screen.findByText(/encore 242,00\sDH/)).toBeInTheDocument()
     expect(screen.getByText(/288,00\sDH/)).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Full name'), 'Sara El Idrissi')
-    await userEvent.type(screen.getByLabelText(/^Phone/), '06 12 34 56 78')
-    await userEvent.type(screen.getByLabelText('City'), 'Casablanca')
-    await userEvent.type(screen.getByLabelText('Address'), '12 rue des Fleurs')
-    await userEvent.click(screen.getByRole('button', { name: 'Place order' }))
+    await userEvent.type(screen.getByLabelText('Nom complet'), 'Sara El Idrissi')
+    await userEvent.type(screen.getByLabelText(/^Téléphone/), '06 12 34 56 78')
+    await userEvent.type(screen.getByLabelText('Ville'), 'Casablanca')
+    await userEvent.type(screen.getByLabelText('Adresse'), '12 rue des Fleurs')
+    await userEvent.click(screen.getByRole('button', { name: 'Passer la commande' }))
 
-    expect(await screen.findByRole('heading', { name: 'Thank you, Sara!' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Merci, Sara !' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/order/TS-7K3F9Q')
     expect(savedCart()).toEqual([])
     // Only product ids and quantities are sent: prices come from the database
@@ -175,11 +175,11 @@ describe('online shop', () => {
     })
     renderApp('/checkout')
 
-    await userEvent.type(await screen.findByLabelText('Full name'), 'Sara')
-    await userEvent.type(screen.getByLabelText(/^Phone/), '0612345678')
-    await userEvent.type(screen.getByLabelText('City'), 'Rabat')
-    await userEvent.type(screen.getByLabelText('Address'), '1 avenue X')
-    await userEvent.click(screen.getByRole('button', { name: 'Place order' }))
+    await userEvent.type(await screen.findByLabelText('Nom complet'), 'Sara')
+    await userEvent.type(screen.getByLabelText(/^Téléphone/), '0612345678')
+    await userEvent.type(screen.getByLabelText('Ville'), 'Rabat')
+    await userEvent.type(screen.getByLabelText('Adresse'), '1 avenue X')
+    await userEvent.click(screen.getByRole('button', { name: 'Passer la commande' }))
 
     expect(await screen.findByText('Not enough stock for Phone Case: lower the quantity or remove it from your cart')).toBeInTheDocument()
     expect(savedCart()).toHaveLength(1)
@@ -200,11 +200,11 @@ describe('online shop', () => {
     // Opened from a saved link: the order isn't shown before the phone is given
     renderApp('/order/TS-7K3F9Q')
 
-    expect(await screen.findByLabelText('Order number')).toHaveValue('TS-7K3F9Q')
-    await userEvent.type(screen.getByLabelText('Phone'), '0612345678')
-    await userEvent.click(screen.getByRole('button', { name: 'Show my order' }))
+    expect(await screen.findByLabelText('Numéro de commande')).toHaveValue('TS-7K3F9Q')
+    await userEvent.type(screen.getByLabelText('Téléphone'), '0612345678')
+    await userEvent.click(screen.getByRole('button', { name: 'Voir ma commande' }))
 
-    expect(await screen.findByText('On its way')).toBeInTheDocument()
+    expect(await screen.findByText('En route')).toBeInTheDocument()
     expect(screen.getByText(/159,00\sDH/)).toBeInTheDocument()
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ orderNumber: 'TS-7K3F9Q', phone: '0612345678' })
   })
@@ -213,7 +213,7 @@ describe('online shop', () => {
     mockApi(shopApi)
     renderApp('/nothing-here')
 
-    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to the shop' })).toHaveAttribute('href', '/shop')
+    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Retour à la boutique' })).toHaveAttribute('href', '/shop')
   })
 })

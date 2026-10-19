@@ -8,6 +8,7 @@ import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { SHOP } from '../shop'
 import { formatMoney } from '../utils/format'
+import { t } from '../i18n'
 import { useCart } from './cart/useCart'
 import { AvailabilityText, ProductPicture } from './ProductBits'
 import { useShopInfo } from './queries'
@@ -15,7 +16,7 @@ import { deliveryFeeFor, productPath, type ShopProduct } from './types'
 
 // The cart, checked against the shop's latest prices and stock
 export function CartPage() {
-  useDocumentTitle(`Your cart · ${SHOP.name}`)
+  useDocumentTitle(`${t.shop.cart.title} · ${SHOP.name}`)
   const cart = useCart()
   const info = useShopInfo()
   const ids = cart.lines.map((line) => line.productId)
@@ -40,9 +41,9 @@ export function CartPage() {
       <Container size="sm" py={80}>
         <Stack align="center">
           <IconShoppingBag size={56} color="var(--mantine-color-gray-4)" />
-          <Title order={1} fz={28}>Your cart is empty</Title>
-          <Text c="dimmed">Find something you like in the shop.</Text>
-          <Button component={Link} to="/shop" size="md">Start shopping</Button>
+          <Title order={1} fz={28}>{t.shop.cart.empty}</Title>
+          <Text c="dimmed">{t.shop.cart.emptyHint}</Text>
+          <Button component={Link} to="/shop" size="md">{t.shop.cart.start}</Button>
         </Stack>
       </Container>
     )
@@ -50,7 +51,7 @@ export function CartPage() {
 
   return (
     <Container size="lg" pt="xl">
-      <Title order={1} fz={30} mb="lg">Your cart</Title>
+      <Title order={1} fz={30} mb="lg">{t.shop.cart.title}</Title>
       <Grid gap="xl">
         <Grid.Col span={{ base: 12, md: 8 }}>
           <Card withBorder radius="lg">
@@ -68,15 +69,15 @@ export function CartPage() {
                         <Anchor component={Link} to={productPath({ id: line.productId, slug: line.slug })} c="dark.8" fw={600}>
                           {line.name}
                         </Anchor>
-                        <Text size="sm" c="dimmed">{formatMoney(line.price)} each</Text>
+                        <Text size="sm" c="dimmed">{t.shop.cart.each(formatMoney(line.price))}</Text>
                         {product
                           ? <AvailabilityText availability={product.availability} onlyLeft={product.onlyLeft} />
-                          : latest.data && <Text size="sm" c="red.7">No longer available</Text>}
+                          : latest.data && <Text size="sm" c="red.7">{t.shop.cart.unavailable}</Text>}
                         <Group gap="xs">
                           <NumberInput size="xs" w={90} min={1} max={Math.max(line.maxQuantity, 1)} value={line.quantity}
-                            allowDecimal={false} clampBehavior="strict" aria-label={`Quantity of ${line.name}`}
+                            allowDecimal={false} clampBehavior="strict" aria-label={t.shop.cart.quantityOf(line.name)}
                             onChange={(value) => cart.setQuantity(line.productId, Number(value) || 1)} />
-                          <ActionIcon variant="subtle" color="red" aria-label={`Remove ${line.name}`} onClick={() => cart.remove(line.productId)}>
+                          <ActionIcon variant="subtle" color="red" aria-label={t.shop.cart.remove(line.name)} onClick={() => cart.remove(line.productId)}>
                             <IconTrash size={16} />
                           </ActionIcon>
                         </Group>
@@ -93,28 +94,28 @@ export function CartPage() {
         <Grid.Col span={{ base: 12, md: 4 }}>
           <Card withBorder radius="lg">
             <Stack>
-              <Text fw={700}>Summary</Text>
+              <Text fw={700}>{t.shop.cart.summary}</Text>
               <Group justify="space-between">
-                <Text c="dimmed">Items ({cart.count})</Text>
+                <Text c="dimmed">{t.shop.cart.items(cart.count)}</Text>
                 <Text>{formatMoney(cart.subtotal)}</Text>
               </Group>
               {info.data && <DeliveryLine subtotal={cart.subtotal} deliveryFee={deliveryFeeFor(cart.subtotal, info.data)}
                 freeFrom={info.data.freeDeliveryFrom} />}
               <Divider />
               <Group justify="space-between">
-                <Text fw={700}>Total</Text>
+                <Text fw={700}>{t.common.total}</Text>
                 <Text fw={800} fz="xl">{formatMoney(cart.subtotal + (info.data ? deliveryFeeFor(cart.subtotal, info.data) : 0))}</Text>
               </Group>
               {unavailable.length > 0 && (
                 <Alert color="orange" variant="light">
-                  Remove the products that are no longer available to continue.
+                  {t.shop.cart.removeUnavailable}
                 </Alert>
               )}
               <Button size="md" component={Link} to="/checkout" disabled={unavailable.length > 0 || latest.isPending}>
-                Checkout
+                {t.shop.cart.checkout}
               </Button>
-              <Text size="xs" c="dimmed" ta="center">You pay cash when your parcel arrives.</Text>
-              <Button variant="subtle" component={Link} to="/shop">Continue shopping</Button>
+              <Text size="xs" c="dimmed" ta="center">{t.shop.cart.payOnDelivery}</Text>
+              <Button variant="subtle" component={Link} to="/shop">{t.shop.cart.continue}</Button>
             </Stack>
           </Card>
         </Grid.Col>
@@ -123,18 +124,18 @@ export function CartPage() {
   )
 }
 
-// "Delivery MAD 30.00", with how much more to spend for free delivery
+// "Livraison 30,00 DH", with how much more to spend for free delivery
 export function DeliveryLine({ subtotal, deliveryFee, freeFrom }: { subtotal: number; deliveryFee: number; freeFrom: number }) {
   return (
     <div>
       <Group justify="space-between">
-        <Text c="dimmed">Delivery</Text>
+        <Text c="dimmed">{t.shop.cart.delivery}</Text>
         <Text c={deliveryFee === 0 ? 'teal.7' : undefined} fw={deliveryFee === 0 ? 600 : undefined}>
-          {deliveryFee === 0 ? 'Free' : formatMoney(deliveryFee)}
+          {deliveryFee === 0 ? t.shop.cart.free : formatMoney(deliveryFee)}
         </Text>
       </Group>
       {deliveryFee > 0 && (
-        <Text size="xs" c="dimmed">Free delivery from {formatMoney(freeFrom)}: add {formatMoney(freeFrom - subtotal)} more</Text>
+        <Text size="xs" c="dimmed">{t.shop.cart.freeFrom(formatMoney(freeFrom), formatMoney(freeFrom - subtotal))}</Text>
       )}
     </div>
   )

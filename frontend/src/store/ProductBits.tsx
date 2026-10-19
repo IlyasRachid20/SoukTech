@@ -1,6 +1,7 @@
 import { AspectRatio, Badge, Center, Group, Image, Text, VisuallyHidden, type MantineSize } from '@mantine/core'
 import { IconPhoto } from '@tabler/icons-react'
 import { formatMoney, reductionPercent } from '../utils/format'
+import { t } from '../i18n'
 import type { Availability } from './types'
 
 // Small pieces shared by the shop's product cards, product page and cart
@@ -12,7 +13,7 @@ export function StorePrice({ price, previousPrice, size = 'lg' }: { price: numbe
       <Text fw={800} fz={size} c={reduced ? 'red.7' : 'dark.8'} style={{ whiteSpace: 'nowrap' }}>{formatMoney(price)}</Text>
       {reduced && (
         <Text size="sm" c="dimmed" td="line-through" style={{ whiteSpace: 'nowrap' }}>
-          <VisuallyHidden>Was </VisuallyHidden>{formatMoney(previousPrice)}
+          <VisuallyHidden>{t.shop.product.was}</VisuallyHidden>{formatMoney(previousPrice)}
         </Text>
       )}
     </Group>
@@ -21,13 +22,13 @@ export function StorePrice({ price, previousPrice, size = 'lg' }: { price: numbe
 
 export function ReductionBadge({ price, previousPrice, ...rest }: { price: number; previousPrice: number | null; pos?: 'absolute'; top?: number; left?: number }) {
   if (previousPrice === null || previousPrice <= price) return null
-  return <Badge color="red" variant="filled" {...rest}>-{reductionPercent(price, previousPrice)}%</Badge>
+  return <Badge color="red" variant="filled" {...rest}>-{reductionPercent(price, previousPrice)}{'\u00a0'}%</Badge>
 }
 
 const AVAILABILITY = {
-  IN_STOCK: { color: 'teal.7', label: () => 'In stock' },
-  FEW_LEFT: { color: 'orange.7', label: (left: number | null) => `Only ${left} left` },
-  OUT_OF_STOCK: { color: 'red.7', label: () => 'Out of stock' },
+  IN_STOCK: { color: 'teal.7', label: () => t.shop.product.inStock },
+  FEW_LEFT: { color: 'orange.7', label: (left: number | null) => t.shop.product.onlyLeft(left) },
+  OUT_OF_STOCK: { color: 'red.7', label: () => t.shop.product.outOfStock },
 }
 
 export function AvailabilityText({ availability, onlyLeft }: { availability: Availability; onlyLeft: number | null }) {

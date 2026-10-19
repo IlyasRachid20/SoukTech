@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
+import { t } from '../i18n'
 import { SHOP } from '../shop'
 import { ProductGrid } from './ProductCard'
 import { useShopCategories } from './queries'
@@ -12,10 +13,10 @@ import type { ShopProduct } from './types'
 
 const PAGE_SIZE = 12
 const SORTS = [
-  { value: 'name,asc', label: 'Name' },
-  { value: 'price,asc', label: 'Price: low to high' },
-  { value: 'price,desc', label: 'Price: high to low' },
-  { value: 'id,desc', label: 'Newest' },
+  { value: 'name,asc', label: t.shop.catalog.sorts.name },
+  { value: 'price,asc', label: t.shop.catalog.sorts.priceAsc },
+  { value: 'price,desc', label: t.shop.catalog.sorts.priceDesc },
+  { value: 'id,desc', label: t.shop.catalog.sorts.newest },
 ]
 
 // All products, or one category's, or search results. Everything is in the address:
@@ -28,7 +29,7 @@ export function ShopPage() {
   const page = Number(params.get('page') ?? '1') || 1
   const categories = useShopCategories()
   const current = categories.data?.find((c) => c.slug === category)
-  const title = search ? `Results for "${search}"` : (current?.name ?? 'All products')
+  const title = search ? t.shop.catalog.results(search) : (current?.name ?? t.shop.catalog.allProducts)
   useDocumentTitle(`${title} · ${SHOP.name}`)
 
   const products = useQuery({
@@ -52,8 +53,8 @@ export function ShopPage() {
       <Grid gap="xl">
         <Grid.Col span={{ base: 12, md: 3 }} visibleFrom="md">
           <Card withBorder radius="lg" p="xs">
-            <Text fw={700} size="sm" px="sm" py="xs">Categories</Text>
-            <NavLink component={Link} to="/shop" label="All products" active={!category} />
+            <Text fw={700} size="sm" px="sm" py="xs">{t.shop.catalog.categories}</Text>
+            <NavLink component={Link} to="/shop" label={t.shop.catalog.allProducts} active={!category} />
             {(categories.data ?? []).map((c) => (
               <NavLink key={c.id} component={Link} to={`/shop?category=${c.slug}`} label={c.name}
                 rightSection={<Text size="xs" c="dimmed">{c.productCount}</Text>} active={c.slug === category} />
@@ -67,14 +68,14 @@ export function ShopPage() {
               <div>
                 <Title order={1} fz={30}>{title}</Title>
                 {products.data && (
-                  <Text c="dimmed" size="sm">{products.data.page.totalElements} {products.data.page.totalElements === 1 ? 'product' : 'products'}</Text>
+                  <Text c="dimmed" size="sm">{t.shop.home.productCount(products.data.page.totalElements)}</Text>
                 )}
               </div>
               <Group gap="sm">
-                <Select hiddenFrom="md" aria-label="Category" placeholder="All products" clearable w={170}
+                <Select hiddenFrom="md" aria-label={t.shop.catalog.category} placeholder={t.shop.catalog.allProducts} clearable w={170}
                   data={(categories.data ?? []).map((c) => ({ value: c.slug, label: c.name }))}
                   value={category} onChange={(value) => update({ category: value })} />
-                <Select aria-label="Sort by" w={190} data={SORTS} value={sort} allowDeselect={false}
+                <Select aria-label={t.shop.catalog.sortBy} w={190} data={SORTS} value={sort} allowDeselect={false}
                   onChange={(value) => update({ sort: value })} />
               </Group>
             </Group>
@@ -92,7 +93,7 @@ export function ShopPage() {
                     )}
                   </>
                 ) : (
-                  <Text c="dimmed" py="xl">No products found. Try another search or category.</Text>
+                  <Text c="dimmed" py="xl">{t.shop.catalog.none}</Text>
                 )
               )}
             </QueryState>

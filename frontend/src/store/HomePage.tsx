@@ -5,20 +5,21 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import { QueryState } from '../components/QueryState'
+import { t } from '../i18n'
 import { SHOP } from '../shop'
 import { ProductGrid } from './ProductCard'
 import { ProductPicture } from './ProductBits'
 import type { ShopHome, ShopProduct } from './types'
 
 const FEATURES = [
-  { icon: IconCash, title: 'Cash on delivery', text: 'Pay when your parcel arrives' },
-  { icon: IconTruckDelivery, title: 'Delivery across Morocco', text: 'We call you to confirm first' },
-  { icon: IconShieldCheck, title: 'Two-year warranty', text: 'On every phone we sell' },
-  { icon: IconMail, title: 'Questions?', text: SHOP.email },
+  { icon: IconCash, ...t.shop.home.features.cash },
+  { icon: IconTruckDelivery, ...t.shop.home.features.delivery },
+  { icon: IconShieldCheck, ...t.shop.home.features.warranty },
+  { icon: IconMail, title: t.shop.home.features.questions, text: SHOP.email },
 ]
 
 export function HomePage() {
-  useDocumentTitle(`${SHOP.name}: ${SHOP.tagline.toLowerCase()}`)
+  useDocumentTitle(t.shop.home.title(SHOP.name, SHOP.tagline))
   const home = useQuery({ queryKey: ['shop', 'home'], queryFn: () => api<ShopHome>('/api/shop/home') })
   // The hero shows the three most expensive products on the home page: usually phones
   const showcase = uniquePictures([...(home.data?.bestSellers ?? []), ...(home.data?.deals ?? [])]
@@ -30,17 +31,17 @@ export function HomePage() {
         <Container size="lg" py={{ base: 40, md: 64 }}>
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing={48}>
             <Stack justify="center" gap="lg">
-              <Text c="brand.6" fw={700} tt="uppercase" size="sm">New deals every week</Text>
+              <Text c="brand.6" fw={700} tt="uppercase" size="sm">{t.shop.home.eyebrow}</Text>
               <Title order={1} fz={{ base: 34, md: 48 }} lh={1.1} style={{ letterSpacing: '-0.02em' }}>
-                Phones and accessories, <Text span inherit c="brand.6">delivered to your door</Text>
+                {t.shop.home.heroTitle}<Text span inherit c="brand.6">{t.shop.home.heroAccent}</Text>
               </Title>
               <Text c="dimmed" size="lg" maw={460}>
-                Order in a minute, pay cash when your parcel arrives. Genuine products at fair prices.
+                {t.shop.home.heroText}
               </Text>
               <Group>
-                <Button size="md" component={Link} to="/shop" rightSection={<IconArrowRight size={18} />}>Shop now</Button>
+                <Button size="md" component={Link} to="/shop" rightSection={<IconArrowRight size={18} />}>{t.shop.home.shopNow}</Button>
                 {home.data?.deals.length ? (
-                  <Button size="md" variant="default" component="a" href="#deals">See the deals</Button>
+                  <Button size="md" variant="default" component="a" href="#deals">{t.shop.home.seeDeals}</Button>
                 ) : null}
               </Group>
             </Stack>
@@ -68,13 +69,13 @@ export function HomePage() {
           {home.data && (
             <Stack gap={56} mt={56}>
               <section aria-labelledby="categories-title">
-                <SectionTitle id="categories-title" title="Shop by category" link={{ to: '/shop', label: 'All products' }} />
+                <SectionTitle id="categories-title" title={t.shop.home.byCategory} link={{ to: '/shop', label: t.shop.home.allProducts }} />
                 <SimpleGrid cols={{ base: 2, sm: 4 }}>
                   {home.data.categories.map((category) => (
                     <Card key={category.id} component={Link} to={`/shop?category=${category.slug}`} withBorder radius="lg" padding="sm">
                       <Card.Section><ProductPicture url={category.imageUrl} alt="" /></Card.Section>
                       <Text fw={600} mt="sm">{category.name}</Text>
-                      <Text size="xs" c="dimmed">{category.productCount} {category.productCount === 1 ? 'product' : 'products'}</Text>
+                      <Text size="xs" c="dimmed">{t.shop.home.productCount(category.productCount)}</Text>
                     </Card>
                   ))}
                 </SimpleGrid>
@@ -82,14 +83,14 @@ export function HomePage() {
 
               {home.data.deals.length > 0 && (
                 <section id="deals" aria-labelledby="deals-title" style={{ scrollMarginTop: 90 }}>
-                  <SectionTitle id="deals-title" title="Deals" subtitle="Recent price drops: the old price is the lowest of the last 30 days" />
+                  <SectionTitle id="deals-title" title={t.shop.home.deals} subtitle={t.shop.home.dealsHint} />
                   <ProductGrid products={home.data.deals} />
                 </section>
               )}
 
               {home.data.bestSellers.length > 0 && (
                 <section aria-labelledby="best-title">
-                  <SectionTitle id="best-title" title="Best sellers" subtitle="What our customers bought most this month" />
+                  <SectionTitle id="best-title" title={t.shop.home.bestSellers} subtitle={t.shop.home.bestSellersHint} />
                   <ProductGrid products={home.data.bestSellers} />
                 </section>
               )}
