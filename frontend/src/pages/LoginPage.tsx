@@ -2,8 +2,18 @@ import { useState } from 'react'
 import { Alert, Button, Center, Paper, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { Logo } from '../components/Logo'
+import { t } from '../i18n'
+
+// What a failed login says. Read from the status, not the API's text: a wrong password (401) and
+// too many attempts (429, with the wait in Retry-After) always read the same, in the interface's language
+function loginError(error: unknown): string {
+  if (error instanceof ApiError && error.status === 401) return t.login.wrongCredentials
+  if (error instanceof ApiError && error.status === 429) return t.login.tooManyAttempts(Math.max(1, Math.ceil((error.retryAfter ?? 60) / 60)))
+  return error instanceof Error ? error.message : t.login.failed
+}
 
 export function LoginPage() {
   const { session, login } = useAuth()
@@ -14,8 +24,8 @@ export function LoginPage() {
   const form = useForm({
     initialValues: { username: '', password: '' },
     validate: {
-      username: (value) => (value.trim() ? null : 'Enter your username'),
-      password: (value) => (value ? null : 'Enter your password'),
+      username: (value) => (value.trim() ? null : t.login.enterUsername),
+      password: (value) => (value ? null : t.login.enterPassword),
     },
   })
 
@@ -29,7 +39,7 @@ export function LoginPage() {
       await login(username, password)
       navigate(from, { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Login failed')
+      setError(loginError(e))
     } finally {
       setLoading(false)
     }
@@ -41,13 +51,13 @@ export function LoginPage() {
         <form onSubmit={submit}>
           <Stack>
             <div>
-              <Logo subtitle="Staff area" />
-              <Text c="dimmed" size="sm" mt="md">Sign in to manage products, sales and stock</Text>
+              <Logo subtitle={t.login.staffArea} />
+              <Text c="dimmed" size="sm" mt="md">{t.login.intro}</Text>
             </div>
             {error && <Alert color="red">{error}</Alert>}
-            <TextInput label="Username" autoComplete="username" {...form.getInputProps('username')} />
-            <PasswordInput label="Password" autoComplete="current-password" {...form.getInputProps('password')} />
-            <Button type="submit" loading={loading}>Sign in</Button>
+            <TextInput label={t.login.username} autoComplete="username" {...form.getInputProps('username')} />
+            <PasswordInput label={t.login.password} autoComplete="current-password" {...form.getInputProps('password')} />
+            <Button type="submit" loading={loading}>{t.login.signIn}</Button>
           </Stack>
         </form>
       </Paper>

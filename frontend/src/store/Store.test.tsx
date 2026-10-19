@@ -52,7 +52,7 @@ describe('online shop', () => {
 
     const drawer = await screen.findByRole('dialog', { name: 'Your cart (1)' })
     expect(within(drawer).getByText('Galaxy S26')).toBeInTheDocument()
-    expect(within(drawer).getAllByText(/MAD.9,500\.00/).length).toBeGreaterThan(0)
+    expect(within(drawer).getAllByText(/9\s500,00\sDH/).length).toBeGreaterThan(0)
     expect(savedCart()).toMatchObject([{ productId: 1, quantity: 1, price: 9500 }])
 
     unmount()
@@ -118,7 +118,7 @@ describe('online shop', () => {
     renderApp('/cart')
 
     // The price dropped since it was added, and one product left the shop
-    expect(await screen.findByText(/MAD.9,500\.00 each/)).toBeInTheDocument()
+    expect(await screen.findByText(/9\s500,00\sDH each/)).toBeInTheDocument()
     expect(screen.getByText('No longer available')).toBeInTheDocument()
     expect(screen.getByText('Remove the products that are no longer available to continue.')).toBeInTheDocument()
     expect(calls.some((c) => c.url.includes('ids=1%2C99'))).toBe(true)
@@ -145,9 +145,9 @@ describe('online shop', () => {
     })
     const { router } = renderApp('/checkout')
 
-    // MAD 258 of products: delivery is paid, and the page says how much more makes it free
-    expect(await screen.findByText(/add MAD.242\.00 more/)).toBeInTheDocument()
-    expect(screen.getByText(/MAD.288\.00/)).toBeInTheDocument()
+    // 258 DH of products: delivery is paid, and the page says how much more makes it free
+    expect(await screen.findByText(/add 242,00\sDH more/)).toBeInTheDocument()
+    expect(screen.getByText(/288,00\sDH/)).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Full name'), 'Sara El Idrissi')
     await userEvent.type(screen.getByLabelText(/^Phone/), '06 12 34 56 78')
     await userEvent.type(screen.getByLabelText('City'), 'Casablanca')
@@ -205,7 +205,7 @@ describe('online shop', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show my order' }))
 
     expect(await screen.findByText('On its way')).toBeInTheDocument()
-    expect(screen.getByText(/MAD.159\.00/)).toBeInTheDocument()
+    expect(screen.getByText(/159,00\sDH/)).toBeInTheDocument()
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ orderNumber: 'TS-7K3F9Q', phone: '0612345678' })
   })
 

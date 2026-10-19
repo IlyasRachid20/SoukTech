@@ -8,6 +8,7 @@ import { api } from '../api/client'
 import type { Customer, Page, Product, Sale } from '../api/types'
 import { Price } from '../components/Price'
 import { ProductThumb } from '../components/ProductThumb'
+import { t } from '../i18n'
 import { formatMoney } from '../utils/format'
 import { messageOf, notifySuccess } from '../utils/notify'
 import { useRefreshStock } from '../utils/refresh'
@@ -41,8 +42,8 @@ export function NewSalePage() {
 
   // What an empty picker should say: loading, the API's error, or really nothing found
   function pickerMessage(query: { isFetching: boolean; error: Error | null }, nothingFound: string) {
-    if (query.error) return `Could not load: ${messageOf(query.error)}`
-    if (query.isFetching) return 'Loading…'
+    if (query.error) return t.common.couldNotLoad(messageOf(query.error))
+    if (query.isFetching) return t.common.loading
     return nothingFound
   }
 
@@ -73,7 +74,7 @@ export function NewSalePage() {
         body: { customerId: Number(customerId), items: cart.map((l) => ({ productId: l.product.id, quantity: l.quantity })) },
       }),
     onSuccess: (sale) => {
-      notifySuccess(`Sale #${sale.id} recorded: ${formatMoney(sale.total)}`)
+      notifySuccess(t.till.recordedToast(sale.id, formatMoney(sale.total)))
       setLastSale(sale)
       setCart([])
       setCustomerId(null)
@@ -112,27 +113,26 @@ export function NewSalePage() {
   }))
   const productOptions = (products.data?.content ?? []).map((p) => ({
     value: String(p.id),
-    label: `${p.name} · ${formatMoney(p.price)}${p.previousPrice ? ` (was ${formatMoney(p.previousPrice)})` : ''} · ${
-      p.quantity === 0 ? 'out of stock' : `${p.quantity} in stock`}`,
+    label: t.till.option(p.name, formatMoney(p.price), p.previousPrice ? formatMoney(p.previousPrice) : null, p.quantity),
     disabled: p.quantity === 0,
   }))
 
   return (
     <div className="ts-till">
       <Stack gap="md" miw={0}>
-        <Title order={2}>New sale</Title>
+        <Title order={2}>{t.till.title}</Title>
 
         {lastSale && (
-          <Alert color="green" title={`Sale #${lastSale.id} recorded`}>
-            {lastSale.items.length} line(s), total {formatMoney(lastSale.total)}. <Link to="/admin/sales">See all sales</Link>
+          <Alert color="green" title={t.till.recorded(lastSale.id)}>
+            {t.till.recordedDetail(lastSale.items.length, formatMoney(lastSale.total))} <Link to="/admin/sales">{t.till.seeAllSales}</Link>
           </Alert>
         )}
 
         <Select
           ref={productSearchRef}
           size="md"
-          label="Add a product"
-          placeholder="Search a product by name"
+          label={t.till.addProduct}
+          placeholder={t.till.searchProduct}
           autoFocus
           searchable
           data={productOptions}
@@ -140,7 +140,7 @@ export function NewSalePage() {
           onChange={addProduct}
           searchValue={productSearch}
           onSearchChange={setProductSearch}
-          nothingFoundMessage={pickerMessage(products, 'No product found')}
+          nothingFoundMessage={pickerMessage(products, t.till.noProduct)}
           filter={({ options }) => options}
           rightSectionWidth={44}
           aria-keyshortcuts="F2"
@@ -158,16 +158,16 @@ export function NewSalePage() {
 
         <Card withBorder p={0}>
           {cart.length === 0 ? (
-            <Text c="dimmed" p="lg">The cart is empty: add products above.</Text>
+            <Text c="dimmed" p="lg">{t.till.emptyCart}</Text>
           ) : (
             <Table.ScrollContainer minWidth={640}>
               <Table verticalSpacing="sm" horizontalSpacing="md">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th miw={220}>Product</Table.Th>
-                    <Table.Th ta="right">Unit price</Table.Th>
-                    <Table.Th w={130}>Quantity</Table.Th>
-                    <Table.Th ta="right">Line total</Table.Th>
+                    <Table.Th miw={220}>{t.common.product}</Table.Th>
+                    <Table.Th ta="right">{t.till.unitPrice}</Table.Th>
+                    <Table.Th w={130}>{t.till.quantity}</Table.Th>
+                    <Table.Th ta="right">{t.till.lineTotal}</Table.Th>
                     <Table.Th w={48} />
                   </Table.Tr>
                 </Table.Thead>
@@ -186,7 +186,7 @@ export function NewSalePage() {
                       <Table.Td ta="right"><Price price={line.product.price} previousPrice={line.product.previousPrice} /></Table.Td>
                       <Table.Td>
                         <NumberInput
-                          aria-label={`Quantity of ${line.product.name}`}
+                          aria-label={t.till.quantityOf(line.product.name)}
                           value={line.quantity}
                           min={1}
                           max={line.product.quantity}
@@ -199,7 +199,7 @@ export function NewSalePage() {
                       </Table.Td>
                       <Table.Td ta="right" fw={600}>{formatMoney(line.product.price * line.quantity)}</Table.Td>
                       <Table.Td>
-                        <ActionIcon variant="subtle" color="red" aria-label={`Remove ${line.product.name}`}
+                        <ActionIcon variant="subtle" color="red" aria-label={t.till.remove(line.product.name)}
                           onClick={() => setCart((lines) => lines.filter((l) => l !== line))}>
                           <IconTrash size={18} />
                         </ActionIcon>
@@ -216,49 +216,48 @@ export function NewSalePage() {
       <Paper withBorder p="md" className="ts-till-ticket">
         <Stack gap="md">
           <Select
-            label="Customer"
-            placeholder="Search a customer"
+            label={t.common.customer}
+            placeholder={t.till.searchCustomer}
             searchable
             data={customerOptions}
             value={customerId}
             onChange={setCustomerId}
             searchValue={customerSearch}
             onSearchChange={setCustomerSearch}
-            nothingFoundMessage={pickerMessage(customers, 'No customer found: add them on the Customers page')}
+            nothingFoundMessage={pickerMessage(customers, t.till.noCustomer)}
             filter={({ options }) => options}
           />
           <Group justify="space-between" c="dimmed">
-            <Text size="sm">Items</Text>
+            <Text size="sm">{t.till.items}</Text>
             <Text size="sm" className="tabular">{itemCount}</Text>
           </Group>
 
-          {checkout.error && <Alert color="red" title="The sale was not recorded">{messageOf(checkout.error)}</Alert>}
+          {checkout.error && <Alert color="red" title={t.till.notRecorded}>{messageOf(checkout.error)}</Alert>}
 
           <Stack gap="sm" className="ts-till-pay">
-            {/* One text, "Total: MAD 9,599.80": what the tests and the end-to-end tests read */}
+            {/* One text, "Total : 9 599,80 DH": what the tests and the end-to-end tests read */}
             <Text fz={26} fw={700} lh={1.2} className="tabular"
               style={{ borderTop: '1px dashed var(--mantine-color-gray-4)', paddingTop: 12, letterSpacing: '-0.01em' }}>
-              Total: {formatMoney(total)}
+              {t.till.total(formatMoney(total))}
             </Text>
             <Button size="lg" fullWidth leftSection={<IconShoppingCartCheck size={20} />}
               rightSection={<kbd className="ts-kbd" aria-hidden="true">F9</kbd>} aria-keyshortcuts="F9"
               disabled={!canComplete} loading={checkout.isPending} onClick={complete}>
-              Complete sale
+              {t.till.complete}
             </Button>
-            {!customerId && cart.length > 0 && <Text size="sm" c="dimmed">Choose the customer to complete the sale.</Text>}
+            {!customerId && cart.length > 0 && <Text size="sm" c="dimmed">{t.till.chooseCustomer}</Text>}
           </Stack>
         </Stack>
       </Paper>
 
-      <Modal opened={blocker.state === 'blocked'} onClose={() => blocker.reset?.()} title="Leave the till?">
+      <Modal opened={blocker.state === 'blocked'} onClose={() => blocker.reset?.()} title={t.till.leaveTitle}>
         <Stack>
           <Text size="sm">
-            The sale in progress ({itemCount} {itemCount === 1 ? 'item' : 'items'}, {formatMoney(total)}) hasn't been recorded.
-            Leaving the till discards it.
+            {t.till.leaveText(itemCount, formatMoney(total))}
           </Text>
           <Group justify="flex-end">
-            <Button variant="default" onClick={() => blocker.reset?.()}>Stay on the till</Button>
-            <Button color="red" onClick={() => blocker.proceed?.()}>Discard the sale and leave</Button>
+            <Button variant="default" onClick={() => blocker.reset?.()}>{t.till.stay}</Button>
+            <Button color="red" onClick={() => blocker.proceed?.()}>{t.till.discard}</Button>
           </Group>
         </Stack>
       </Modal>
@@ -269,7 +268,7 @@ export function NewSalePage() {
 // How much stock is left, in words and colour: green, orange when low, never colour alone
 function StockBadge({ product }: { product: Product }) {
   if (product.lowStock) {
-    return <Badge size="sm" variant="light" color="orange" w="fit-content">{product.quantity} left</Badge>
+    return <Badge size="sm" variant="light" color="orange" w="fit-content">{t.till.left(product.quantity)}</Badge>
   }
-  return <Badge size="sm" variant="light" color="green" w="fit-content">{product.quantity} in stock</Badge>
+  return <Badge size="sm" variant="light" color="green" w="fit-content">{t.till.inStock(product.quantity)}</Badge>
 }

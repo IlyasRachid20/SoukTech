@@ -4,14 +4,15 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
 import type { MovementType, Page, StockMovement } from '../api/types'
 import { QueryState } from '../components/QueryState'
+import { t } from '../i18n'
 import { formatDateTime, signed } from '../utils/format'
 
 const TYPES: { value: MovementType; label: string; color: string }[] = [
-  { value: 'INITIAL', label: 'Initial stock', color: 'gray' },
-  { value: 'RESTOCK', label: 'Restock', color: 'green' },
-  { value: 'ADJUSTMENT', label: 'Correction', color: 'yellow' },
-  { value: 'SALE', label: 'Sale', color: 'blue' },
-  { value: 'SALE_CANCELLED', label: 'Sale cancelled', color: 'grape' },
+  { value: 'INITIAL', label: t.stock.types.INITIAL, color: 'gray' },
+  { value: 'RESTOCK', label: t.stock.types.RESTOCK, color: 'green' },
+  { value: 'ADJUSTMENT', label: t.stock.types.ADJUSTMENT, color: 'orange' },
+  { value: 'SALE', label: t.stock.types.SALE, color: 'brand' },
+  { value: 'SALE_CANCELLED', label: t.stock.types.SALE_CANCELLED, color: 'grape' },
 ]
 const typeInfo = (type: MovementType) => TYPES.find((t) => t.value === type) ?? TYPES[0]
 
@@ -27,9 +28,9 @@ export function StockHistoryPage() {
 
   return (
     <Stack>
-      <Title order={2}>Stock history</Title>
+      <Title order={2}>{t.stock.title}</Title>
       <Select
-        placeholder="All movements"
+        placeholder={t.stock.allMovements}
         data={TYPES.map(({ value, label }) => ({ value, label }))}
         value={type}
         onChange={(value) => {
@@ -46,13 +47,13 @@ export function StockHistoryPage() {
             <Table striped>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>When</Table.Th>
-                  <Table.Th>Product</Table.Th>
-                  <Table.Th>Type</Table.Th>
-                  <Table.Th ta="right">Change</Table.Th>
-                  <Table.Th ta="right">Stock after</Table.Th>
-                  <Table.Th>Reason</Table.Th>
-                  <Table.Th>By</Table.Th>
+                  <Table.Th>{t.stock.when}</Table.Th>
+                  <Table.Th>{t.common.product}</Table.Th>
+                  <Table.Th>{t.stock.type}</Table.Th>
+                  <Table.Th ta="right">{t.stock.change}</Table.Th>
+                  <Table.Th ta="right">{t.stock.after}</Table.Th>
+                  <Table.Th>{t.stock.reason}</Table.Th>
+                  <Table.Th>{t.common.by}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -69,7 +70,7 @@ export function StockHistoryPage() {
                 ))}
               </Table.Tbody>
             </Table>
-            {movements.data.content.length === 0 && <Text c="dimmed">No stock movements yet</Text>}
+            {movements.data.content.length === 0 && <Text c="dimmed">{t.stock.none}</Text>}
             {movements.data.page.totalPages > 1 && (
               <Group><Pagination total={movements.data.page.totalPages} value={page} onChange={setPage} /></Group>
             )}

@@ -2,22 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { daysAgo, formatCompact, formatDay, formatMoney, reductionPercent, signed } from './format'
 
 describe('format', () => {
-  // Intl puts a non-breaking space (character 160, U+00A0) after the currency code
-  const NBSP = String.fromCharCode(160)
-  const plain = (text: string) => text.split(NBSP).join(' ')
+  // French formats use no-break spaces: a narrow one (U+202F) between thousands, and a normal one
+  // (U+00A0) before "DH" or "k", so an amount never splits across two lines. Compared as plain spaces
+  const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ')
 
-  it('formats money with the shop currency and 2 decimals', () => {
-    expect(plain(formatMoney(9500))).toBe('MAD 9,500.00')
-    expect(plain(formatMoney(49.9))).toBe('MAD 49.90')
+  it('formats money the French way, in DH with 2 decimals', () => {
+    expect(plain(formatMoney(9500))).toBe('9 500,00 DH')
+    expect(plain(formatMoney(49.9))).toBe('49,90 DH')
+    // Never split between the amount and "DH"
+    expect(formatMoney(49.9)).toContain('\u00a0DH')
   })
 
   it('shows report days as they are, without shifting them to another time zone', () => {
-    expect(formatDay('2026-09-10')).toBe('10 Sept')
+    expect(formatDay('2026-09-10')).toBe('10 sept.')
   })
 
   it('shortens amounts for chart axes', () => {
-    expect(formatCompact(36000)).toBe('36K')
-    expect(formatCompact(1500)).toBe('1.5K')
+    expect(plain(formatCompact(36000))).toBe('36 k')
+    expect(plain(formatCompact(1500))).toBe('1,5 k')
     expect(formatCompact(0)).toBe('0')
   })
 

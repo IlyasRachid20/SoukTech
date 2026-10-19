@@ -23,9 +23,9 @@ const shopApi = (roles: string[]) => ({
 })
 
 async function logIn(username: string, password: string) {
-  await userEvent.type(screen.getByLabelText('Username'), username)
-  await userEvent.type(screen.getByLabelText('Password'), password)
-  await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  await userEvent.type(screen.getByLabelText('Identifiant'), username)
+  await userEvent.type(screen.getByLabelText('Mot de passe'), password)
+  await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
 }
 
 describe('app', () => {
@@ -39,7 +39,7 @@ describe('app', () => {
     mockApi({})
     renderApp('/admin/products')
 
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
   })
 
   it('logs an admin in and shows the sales reports and low stock', async () => {
@@ -48,15 +48,15 @@ describe('app', () => {
 
     await logIn('admin', 'secret-password')
 
-    expect(await screen.findByText('MAD 26,063.10')).toBeInTheDocument()
+    expect(await screen.findByText(/^26\s063,10\sDH$/)).toBeInTheDocument()
     expect(screen.getByText('Phone Case')).toBeInTheDocument()
     expect(screen.getByText('USB-C Cable 1m')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Exporter en CSV' })).toBeInTheDocument()
     // Each category's share of the revenue
-    expect(await screen.findByRole('progressbar', { name: 'Phones: 96% of revenue' })).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: 'Uncategorized: 4% of revenue' })).toBeInTheDocument()
-    expect(screen.getByText(/Online: MAD.499\.00 \(1 orders delivered\)/)).toBeInTheDocument()
-    expect(screen.getByText('Admin')).toBeInTheDocument()
+    expect(await screen.findByRole('progressbar', { name: "Phones : 96 % du chiffre d'affaires" })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: "Sans catégorie : 4 % du chiffre d'affaires" })).toBeInTheDocument()
+    expect(screen.getByText(/En ligne : 499,00\sDH \(1 commande livrée\)/)).toBeInTheDocument()
+    expect(screen.getByText('Administrateur')).toBeInTheDocument()
     // After login, every call carries the token
     expect(calls.filter((c) => c.url.startsWith('/api/reports')).every((c) => c.auth === 'Bearer token-123')).toBe(true)
   })
@@ -68,8 +68,8 @@ describe('app', () => {
     await logIn('sara', 'secret-password')
 
     expect(await screen.findByText('Phone Case')).toBeInTheDocument()
-    expect(screen.getByText('Cashier')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
+    expect(screen.getByText('Caissier')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Exporter en CSV' })).not.toBeInTheDocument()
     expect(calls.some((c) => c.url.startsWith('/api/reports'))).toBe(false)
   })
 
@@ -79,7 +79,7 @@ describe('app', () => {
 
     await logIn('admin', 'wrong')
 
-    expect(await screen.findByText('Invalid username or password')).toBeInTheDocument()
+    expect(await screen.findByText('Identifiant ou mot de passe incorrect')).toBeInTheDocument()
   })
 
   it('returns to the page asked for after logging in', async () => {
@@ -89,7 +89,7 @@ describe('app', () => {
     await logIn('admin', 'secret-password')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/products'))
-    expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Produits' })).toBeInTheDocument()
   })
 
   it('logs out and forgets the session', async () => {
@@ -98,9 +98,9 @@ describe('app', () => {
     await logIn('admin', 'secret-password')
     await screen.findByText('Phone Case')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }))
 
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument()
     expect(localStorage.getItem('stock-api.session')).toBeNull()
   })
 })

@@ -1,15 +1,20 @@
+import { ACCEPT_LANGUAGE, t } from '../i18n'
+
 // Small fetch wrapper: adds the JWT, turns the API's {"error"} / {"errors"} bodies into an ApiError,
 // and reports 401s so the app can log the user out when the token expires.
 
 export class ApiError extends Error {
   readonly status: number
   readonly fieldErrors: Record<string, string>
+  // Seconds to wait, from a 429's Retry-After header
+  readonly retryAfter: number | null
 
-  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}) {
+  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}, retryAfter: number | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fieldErrors = fieldErrors
+    this.retryAfter = retryAfter
   }
 }
 
@@ -39,7 +44,8 @@ export function buildUrl(path: string, query?: Query): string {
 }
 
 async function send(path: string, { method = 'GET', body, query }: RequestOptions): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
+  // Accept-Language: the API's validation messages come back in French
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': ACCEPT_LANGUAGE }
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
   // A FormData body (file upload) is sent as multipart/form-data: the browser sets that header itself
@@ -85,7 +91,8 @@ export async function toApiError(response: Response, hadToken: boolean): Promise
     // no JSON body
   }
   if (data.errors) {
-    return new ApiError(response.status, 'Please fix the highlighted fields', data.errors)
+    return new ApiError(response.status, t.common.fixFields, data.errors)
   }
-  return new ApiError(response.status, data.error ?? `Request failed (${response.status})`)
+  const retryAfter = Number(response.headers.get('Retry-After')) || null
+  return new ApiError(response.status, data.error ?? t.common.requestFailed(response.status), {}, retryAfter)
 }
