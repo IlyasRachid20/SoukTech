@@ -2,6 +2,8 @@ import { ActionIcon, Button, Divider, Drawer, Group, NumberInput, ScrollArea, St
 import { IconShoppingBag, IconTrash } from '@tabler/icons-react'
 import { Link } from 'react-router'
 import { formatMoney } from '../utils/format'
+import { t } from '../i18n'
+import { paths } from '../paths'
 import { useCart } from './cart/useCart'
 import { ProductPicture } from './ProductBits'
 
@@ -10,13 +12,13 @@ export function CartDrawer() {
   const cart = useCart()
 
   return (
-    <Drawer opened={cart.drawerOpened} onClose={cart.closeDrawer} position="right" size="md" title={`Your cart (${cart.count})`}
+    <Drawer opened={cart.drawerOpened} onClose={cart.closeDrawer} position="right" size="md" title={t.shop.cart.drawerTitle(cart.count)}
       scrollAreaComponent={ScrollArea.Autosize}>
       {cart.lines.length === 0 ? (
         <Stack align="center" py="xl" gap="sm">
           <IconShoppingBag size={48} color="var(--mantine-color-gray-4)" />
-          <Text c="dimmed">Your cart is empty</Text>
-          <Button variant="light" component={Link} to="/shop" onClick={cart.closeDrawer}>Browse the shop</Button>
+          <Text c="dimmed">{t.shop.cart.empty}</Text>
+          <Button variant="light" component={Link} to={paths.shop.catalog} onClick={cart.closeDrawer}>{t.shop.cart.browse}</Button>
         </Stack>
       ) : (
         <Stack>
@@ -30,9 +32,9 @@ export function CartDrawer() {
                 <Text size="sm" c="dimmed">{formatMoney(line.price)}</Text>
                 <Group gap="xs">
                   <NumberInput size="xs" w={80} min={1} max={line.maxQuantity} value={line.quantity} allowDecimal={false}
-                    clampBehavior="strict" aria-label={`Quantity of ${line.name}`}
+                    clampBehavior="strict" aria-label={t.shop.cart.quantityOf(line.name)}
                     onChange={(value) => cart.setQuantity(line.productId, Number(value) || 1)} />
-                  <ActionIcon variant="subtle" color="red" aria-label={`Remove ${line.name}`} onClick={() => cart.remove(line.productId)}>
+                  <ActionIcon variant="subtle" color="red" aria-label={t.shop.cart.remove(line.name)} onClick={() => cart.remove(line.productId)}>
                     <IconTrash size={16} />
                   </ActionIcon>
                 </Group>
@@ -42,11 +44,11 @@ export function CartDrawer() {
           ))}
           <Divider />
           <Group justify="space-between">
-            <Text fw={600}>Subtotal</Text>
+            <Text fw={600}>{t.shop.cart.subtotal}</Text>
             <Text fw={800} fz="lg">{formatMoney(cart.subtotal)}</Text>
           </Group>
-          <Button size="md" component={Link} to="/cart" onClick={cart.closeDrawer}>View cart</Button>
-          <Button variant="subtle" onClick={cart.closeDrawer}>Continue shopping</Button>
+          <Button size="md" component={Link} to={paths.shop.cart} onClick={cart.closeDrawer}>{t.shop.cart.view}</Button>
+          <Button variant="subtle" onClick={cart.closeDrawer}>{t.shop.cart.continue}</Button>
         </Stack>
       )}
     </Drawer>

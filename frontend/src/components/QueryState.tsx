@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { Alert, Center, Loader } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
+import { t } from '../i18n'
 
 // Shows a loader while data loads and the API's error message if it fails
 export function QueryState({ isPending, error, children }: { isPending: boolean; error: Error | null; children: ReactNode }) {
   if (error) {
     return (
-      <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load data">
+      <Alert color="red" icon={<IconAlertTriangle size={18} />} title={t.common.loadFailedTitle}>
         {error.message}
       </Alert>
     )

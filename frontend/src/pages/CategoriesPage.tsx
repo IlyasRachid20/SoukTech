@@ -5,10 +5,12 @@ import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useCategories } from '../api/categories'
-import { api } from '../api/client'
+import { api, ApiError } from '../api/client'
 import type { Category } from '../api/types'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { QueryState } from '../components/QueryState'
+import { t } from '../i18n'
+import { paths } from '../paths'
 import { notifyError, notifySuccess, showApiErrors } from '../utils/notify'
 
 type Dialog = { kind: 'form'; category: Category | null } | { kind: 'delete'; category: Category } | null
@@ -23,7 +25,7 @@ export function CategoriesPage() {
   const remove = useMutation({
     mutationFn: (category: Category) => api(`/api/categories/${category.id}`, { method: 'DELETE' }),
     onSuccess: (_, category) => {
-      notifySuccess(`${category.name} deleted`)
+      notifySuccess(t.common.deleted(category.name))
       queryClient.invalidateQueries({ queryKey: ['categories'] })
       close()
     },
@@ -37,8 +39,8 @@ export function CategoriesPage() {
   return (
     <Stack maw={700}>
       <Group justify="space-between">
-        <Title order={2}>Categories</Title>
-        <Button leftSection={<IconPlus size={16} />} onClick={() => setDialog({ kind: 'form', category: null })}>New category</Button>
+        <Title order={2}>{t.categories.title}</Title>
+        <Button leftSection={<IconPlus size={16} />} onClick={() => setDialog({ kind: 'form', category: null })}>{t.categories.newCategory}</Button>
       </Group>
 
       <QueryState isPending={categories.isPending} error={categories.error}>
@@ -46,8 +48,8 @@ export function CategoriesPage() {
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Name</Table.Th>
-                <Table.Th ta="right">Products</Table.Th>
+                <Table.Th>{t.common.name}</Table.Th>
+                <Table.Th ta="right">{t.categories.products}</Table.Th>
                 <Table.Th />
               </Table.Tr>
             </Table.Thead>
@@ -57,16 +59,16 @@ export function CategoriesPage() {
                   <Table.Td>{c.name}</Table.Td>
                   <Table.Td ta="right">
                     {/* Opens the product list filtered on this category */}
-                    <Anchor component={Link} to={`/admin/products?category=${c.id}`} size="sm">
-                      {c.productCount} {c.productCount === 1 ? 'product' : 'products'}
+                    <Anchor component={Link} to={paths.admin.productsInCategory(c.id)} size="sm">
+                      {t.categories.productCount(c.productCount)}
                     </Anchor>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} justify="flex-end">
-                      <ActionIcon variant="subtle" aria-label={`Rename ${c.name}`} onClick={() => setDialog({ kind: 'form', category: c })}>
+                      <ActionIcon variant="subtle" aria-label={t.categories.rename(c.name)} onClick={() => setDialog({ kind: 'form', category: c })}>
                         <IconEdit size={18} />
                       </ActionIcon>
-                      <ActionIcon variant="subtle" color="red" aria-label={`Delete ${c.name}`} onClick={() => setDialog({ kind: 'delete', category: c })}>
+                      <ActionIcon variant="subtle" color="red" aria-label={t.categories.delete(c.name)} onClick={() => setDialog({ kind: 'delete', category: c })}>
                         <IconTrash size={18} />
                       </ActionIcon>
                     </Group>
@@ -76,15 +78,15 @@ export function CategoriesPage() {
             </Table.Tbody>
           </Table>
         ) : (
-          <Text c="dimmed">No categories yet: add the first one, e.g. "Phones"</Text>
+          <Text c="dimmed">{t.categories.none}</Text>
         )}
       </QueryState>
 
       {dialog?.kind === 'form' && <CategoryFormModal key={dialog.category?.id ?? 'new'} category={dialog.category} onClose={close} />}
       {dialog?.kind === 'delete' && (
-        <ConfirmModal opened onClose={close} title="Delete category" confirmLabel="Delete"
+        <ConfirmModal opened onClose={close} title={t.categories.deleteTitle} confirmLabel={t.common.delete}
           loading={remove.isPending} onConfirm={() => remove.mutate(dialog.category)}>
-          Delete {dialog.category.name}? Only a category without products can be deleted.
+          {t.categories.deleteText(dialog.category.name)}
         </ConfirmModal>
       )}
     </Stack>
@@ -95,7 +97,7 @@ function CategoryFormModal({ category, onClose }: { category: Category | null; o
   const queryClient = useQueryClient()
   const form = useForm({
     initialValues: { name: category?.name ?? '' },
-    validate: { name: (v) => (v.trim() ? null : 'Enter a name') },
+    validate: { name: (v) => (v.trim() ? null : t.common.enterName) },
   })
 
   const save = useMutation({
@@ -104,27 +106,27 @@ function CategoryFormModal({ category, onClose }: { category: Category | null; o
         ? api<Category>(`/api/categories/${category.id}`, { method: 'PUT', body: values })
         : api<Category>('/api/categories', { method: 'POST', body: values }),
     onSuccess: (saved) => {
-      notifySuccess(category ? `Renamed to ${saved.name}` : `${saved.name} added`)
+      notifySuccess(category ? t.categories.renamed(saved.name) : t.common.added(saved.name))
       // Products show their category's name, so they are refreshed too
       queryClient.invalidateQueries({ queryKey: ['categories'] })
       queryClient.invalidateQueries({ queryKey: ['products'] })
       onClose()
     },
-    // 409 "A category named ... already exists" under the field, like the 400 validation errors
+    // 409, a category with this name already exists: under the field, like the 400 validation errors
     onError: (error) => {
-      if (error.message.startsWith('A category named')) form.setFieldError('name', error.message)
+      if (error instanceof ApiError && error.status === 409) form.setFieldError('name', error.message)
       else showApiErrors(form, error)
     },
   })
 
   return (
-    <Modal opened onClose={onClose} title={category ? `Rename ${category.name}` : 'New category'}>
+    <Modal opened onClose={onClose} title={category ? t.categories.rename(category.name) : t.categories.newCategory}>
       <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
         <Stack>
-          <TextInput label="Name" placeholder="e.g. Chargers & cables" data-autofocus {...form.getInputProps('name')} />
+          <TextInput label={t.common.name} placeholder={t.categories.namePlaceholder} data-autofocus {...form.getInputProps('name')} />
           <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>Cancel</Button>
-            <Button type="submit" loading={save.isPending}>{category ? 'Save' : 'Add category'}</Button>
+            <Button variant="default" onClick={onClose}>{t.common.cancel}</Button>
+            <Button type="submit" loading={save.isPending}>{category ? t.common.save : t.categories.addCategory}</Button>
           </Group>
         </Stack>
       </form>

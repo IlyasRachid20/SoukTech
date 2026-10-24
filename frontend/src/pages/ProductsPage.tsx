@@ -14,6 +14,7 @@ import { PriceHistoryModal, ProductFormModal, StockChangeModal } from '../compon
 import { ProductPicturesModal } from '../components/ProductPictures'
 import { ProductThumb } from '../components/ProductThumb'
 import { QueryState } from '../components/QueryState'
+import { t } from '../i18n'
 import { notifyError, notifySuccess } from '../utils/notify'
 import { useRefreshStock } from '../utils/refresh'
 
@@ -51,7 +52,7 @@ export function ProductsPage() {
   const remove = useMutation({
     mutationFn: (product: Product) => api(`/api/products/${product.id}`, { method: 'DELETE' }),
     onSuccess: (_, product) => {
-      notifySuccess(`${product.name} deleted`)
+      notifySuccess(t.common.deleted(product.name))
       refresh()
       close()
     },
@@ -65,18 +66,18 @@ export function ProductsPage() {
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={2}>Products</Title>
+        <Title order={2}>{t.products.title}</Title>
         <Group>
-          {products.data && <Text c="dimmed" size="sm">{products.data.page.totalElements} products</Text>}
+          {products.data && <Text c="dimmed" size="sm">{t.products.count(products.data.page.totalElements)}</Text>}
           {isAdmin && (
-            <Button leftSection={<IconPlus size={16} />} onClick={() => setDialog({ kind: 'create' })}>New product</Button>
+            <Button leftSection={<IconPlus size={16} />} onClick={() => setDialog({ kind: 'create' })}>{t.products.newProduct}</Button>
           )}
         </Group>
       </Group>
 
       <Group>
         <TextInput
-          placeholder="Search by name"
+          placeholder={t.products.search}
           leftSection={<IconSearch size={16} />}
           value={search}
           onChange={(e) => {
@@ -86,8 +87,8 @@ export function ProductsPage() {
           w={300}
         />
         <Select
-          aria-label="Category"
-          placeholder="All categories"
+          aria-label={t.products.category}
+          placeholder={t.products.allCategories}
           clearable
           data={(categories.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
           value={categoryId}
@@ -107,11 +108,11 @@ export function ProductsPage() {
               <Table striped highlightOnHover>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Name</Table.Th>
-                    <Table.Th>Category</Table.Th>
-                    <Table.Th ta="right">Price</Table.Th>
-                    <Table.Th ta="right">In stock</Table.Th>
-                    <Table.Th ta="right">Minimum</Table.Th>
+                    <Table.Th>{t.common.name}</Table.Th>
+                    <Table.Th>{t.products.category}</Table.Th>
+                    <Table.Th ta="right">{t.products.price}</Table.Th>
+                    <Table.Th ta="right">{t.products.inStock}</Table.Th>
+                    <Table.Th ta="right">{t.products.minimum}</Table.Th>
                     <Table.Th />
                     {isAdmin && <Table.Th />}
                   </Table.Tr>
@@ -123,7 +124,7 @@ export function ProductsPage() {
                         <Group gap="sm" wrap="nowrap">
                           <ProductThumb product={p} />
                           {p.name}
-                          {!p.published && <Badge variant="outline" color="gray" size="sm">Hidden from shop</Badge>}
+                          {!p.published && <Badge variant="outline" color="gray" size="sm">{t.products.hidden}</Badge>}
                         </Group>
                       </Table.Td>
                       <Table.Td>{p.category && <Badge variant="light" color="gray" tt="none">{p.category.name}</Badge>}</Table.Td>
@@ -131,23 +132,23 @@ export function ProductsPage() {
                       <Table.Td ta="right">{p.quantity}</Table.Td>
                       <Table.Td ta="right">{p.minQuantity}</Table.Td>
                       <Table.Td>
-                        {p.quantity === 0 ? <Badge color="red">Out of stock</Badge>
-                          : p.lowStock ? <Badge color="orange">Low stock</Badge> : null}
+                        {p.quantity === 0 ? <Badge color="red">{t.products.outOfStock}</Badge>
+                          : p.lowStock ? <Badge color="orange">{t.products.lowStock}</Badge> : null}
                       </Table.Td>
                       {isAdmin && (
                         <Table.Td ta="right">
                           <Menu position="bottom-end">
                             <Menu.Target>
-                              <ActionIcon variant="subtle" aria-label={`Actions for ${p.name}`}><IconDots size={18} /></ActionIcon>
+                              <ActionIcon variant="subtle" aria-label={t.products.actionsFor(p.name)}><IconDots size={18} /></ActionIcon>
                             </Menu.Target>
                             <Menu.Dropdown>
-                              <Menu.Item leftSection={<IconTruckDelivery size={16} />} onClick={() => setDialog({ kind: 'restock', product: p })}>Restock</Menu.Item>
-                              <Menu.Item leftSection={<IconAdjustments size={16} />} onClick={() => setDialog({ kind: 'adjust', product: p })}>Stock correction</Menu.Item>
-                              <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => setDialog({ kind: 'edit', product: p })}>Edit</Menu.Item>
-                              <Menu.Item leftSection={<IconPhoto size={16} />} onClick={() => setDialog({ kind: 'pictures', product: p })}>Pictures</Menu.Item>
-                              <Menu.Item leftSection={<IconTag size={16} />} onClick={() => setDialog({ kind: 'prices', product: p })}>Price history</Menu.Item>
+                              <Menu.Item leftSection={<IconTruckDelivery size={16} />} onClick={() => setDialog({ kind: 'restock', product: p })}>{t.products.menu.restock}</Menu.Item>
+                              <Menu.Item leftSection={<IconAdjustments size={16} />} onClick={() => setDialog({ kind: 'adjust', product: p })}>{t.products.menu.adjust}</Menu.Item>
+                              <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => setDialog({ kind: 'edit', product: p })}>{t.products.menu.edit}</Menu.Item>
+                              <Menu.Item leftSection={<IconPhoto size={16} />} onClick={() => setDialog({ kind: 'pictures', product: p })}>{t.products.menu.pictures}</Menu.Item>
+                              <Menu.Item leftSection={<IconTag size={16} />} onClick={() => setDialog({ kind: 'prices', product: p })}>{t.products.menu.prices}</Menu.Item>
                               <Menu.Divider />
-                              <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={() => setDialog({ kind: 'delete', product: p })}>Delete</Menu.Item>
+                              <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={() => setDialog({ kind: 'delete', product: p })}>{t.products.menu.delete}</Menu.Item>
                             </Menu.Dropdown>
                           </Menu>
                         </Table.Td>
@@ -157,7 +158,7 @@ export function ProductsPage() {
                 </Table.Tbody>
               </Table>
             </Table.ScrollContainer>
-            {products.data.content.length === 0 && <Text c="dimmed">No products found</Text>}
+            {products.data.content.length === 0 && <Text c="dimmed">{t.products.none}</Text>}
             {products.data.page.totalPages > 1 && (
               <Pagination total={products.data.page.totalPages} value={page} onChange={setPage} />
             )}
@@ -176,9 +177,9 @@ export function ProductsPage() {
       {dialog?.kind === 'prices' && <PriceHistoryModal onClose={close} product={dialog.product} />}
       {dialog?.kind === 'pictures' && <ProductPicturesModal onClose={close} product={dialog.product} />}
       {dialog?.kind === 'delete' && (
-        <ConfirmModal opened onClose={close} title="Delete product" confirmLabel="Delete"
+        <ConfirmModal opened onClose={close} title={t.products.deleteTitle} confirmLabel={t.common.delete}
           loading={remove.isPending} onConfirm={() => remove.mutate(dialog.product)}>
-          Delete {dialog.product.name}? A product that was sold can't be deleted.
+          {t.products.deleteText(dialog.product.name)}
         </ConfirmModal>
       )}
     </Stack>

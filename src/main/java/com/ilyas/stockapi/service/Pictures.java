@@ -61,7 +61,7 @@ final class Pictures {
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
                 if ((long) width * height > MAX_PIXELS) {
-                    throw new BadRequestException("The picture is too large (" + width + " x " + height + " pixels): resize it first");
+                    throw new BadRequestException("error.picture.dimensions", width, height);
                 }
                 ImageReadParam param = reader.getDefaultReadParam();
                 int step = Math.max(1, Math.max(width, height) / (2 * MAX_SIDE));
@@ -110,6 +110,6 @@ final class Pictures {
     }
 
     private static BadRequestException notAPicture() {
-        return new BadRequestException("The file is not a picture the server can read: use a JPEG or PNG");
+        return new BadRequestException("error.picture.unreadable");
     }
 }

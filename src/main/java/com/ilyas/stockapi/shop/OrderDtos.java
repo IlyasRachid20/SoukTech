@@ -33,7 +33,7 @@ public final class OrderDtos {
      */
     public record OrderRequest(
             @NotBlank @Size(max = 100) String name,
-            @NotBlank @Pattern(regexp = "\\+?\\d{9,15}", message = "must be a phone number, e.g. 06 12 34 56 78") String phone,
+            @NotBlank @Pattern(regexp = "\\+?\\d{9,15}", message = "{validation.phone.pattern}") String phone,
             @NotBlank @Size(max = 80) String city,
             @NotBlank @Size(max = 255) String address,
             @Size(max = 500) String note,

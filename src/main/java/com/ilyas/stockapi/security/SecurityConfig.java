@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.security;
 
+import com.ilyas.stockapi.i18n.Texts;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -53,7 +54,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-            AccountJwtConverter accountJwtConverter) throws Exception {
+            AccountJwtConverter accountJwtConverter, Texts texts) throws Exception {
         http
                 // Clients send a token on every request instead of a session cookie, so there is
                 // no session to protect against CSRF and nothing to store on the server
@@ -88,11 +89,11 @@ public class SecurityConfig {
                         .bearerTokenResolver(ignoringPublicPaths())
                         // Each token is checked against its account: see AccountJwtConverter
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(accountJwtConverter))
-                        .authenticationEntryPoint(unauthorized())
-                        .accessDeniedHandler(forbidden()))
+                        .authenticationEntryPoint(unauthorized(texts))
+                        .accessDeniedHandler(forbidden(texts)))
                 .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint(unauthorized())
-                        .accessDeniedHandler(forbidden()));
+                        .authenticationEntryPoint(unauthorized(texts))
+                        .accessDeniedHandler(forbidden(texts)));
         return http.build();
     }
 
@@ -150,23 +151,26 @@ public class SecurityConfig {
 
     // Same {"error": "..."} shape as every other API error. A token that was sent but is invalid
     // or expired gets its own message, so the client knows to log in again.
-    private static AuthenticationEntryPoint unauthorized() {
+    private static AuthenticationEntryPoint unauthorized(Texts texts) {
         return (request, response, ex) -> writeError(response, HttpServletResponse.SC_UNAUTHORIZED,
-                request.getHeader("Authorization") != null
-                        ? "Invalid or expired token: log in again with POST /api/auth/login"
-                        : "Authentication required: log in and send the token as 'Authorization: Bearer <token>'");
+                texts.forRequest(request, request.getHeader("Authorization") != null
+                        ? "error.invalidToken" : "error.authenticationRequired"));
     }
 
-    private static AccessDeniedHandler forbidden() {
+    private static AccessDeniedHandler forbidden(Texts texts) {
         return (request, response, ex) -> writeError(response, HttpServletResponse.SC_FORBIDDEN,
-                "Access denied: your role is not allowed to do this");
+                texts.forRequest(request, "error.accessDenied"));
     }
 
     private static void writeError(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json");
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        // Fixed messages without quotes or backslashes, so no JSON escaping is needed
-        response.getWriter().write("{\"error\":\"" + message + "\"}");
+        response.getWriter().write("{\"error\":\"" + jsonEscape(message) + "\"}");
+    }
+
+    // The texts come from the message files, in any language: quotes and backslashes are escaped
+    private static String jsonEscape(String text) {
+        return text.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }
