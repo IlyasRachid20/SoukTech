@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.dto;
 
+import com.ilyas.stockapi.entity.PaymentMethod;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -12,14 +13,20 @@ import java.util.List;
 /**
  * Body of POST /api/sales. With items, the sale and all its items are saved in one transaction:
  * if any product is short of stock, nothing is saved. Without items, an empty sale is created and
- * items are added afterwards through /api/sale-items.
+ * items are added afterwards through /api/sale-items. customerId is optional (a walk-in customer) and
+ * paymentMethod defaults to CASH.
  */
 public record SaleRequest(
-        @NotNull Long customerId,
+        Long customerId,
+        PaymentMethod paymentMethod,
         @Size(max = 100) List<@Valid Item> items) {
 
     public SaleRequest(Long customerId) {
-        this(customerId, null);
+        this(customerId, null, null);
+    }
+
+    public SaleRequest(Long customerId, List<Item> items) {
+        this(customerId, null, items);
     }
 
     /** unitPrice is optional and defaults to the product's current price. */

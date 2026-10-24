@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Badge, Button, Drawer, Group, Pagination, Stack, Table, Text, Title } from '@mantine/core'
-import { IconPlus } from '@tabler/icons-react'
+import { IconPlus, IconPrinter } from '@tabler/icons-react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { api } from '../api/client'
@@ -58,6 +58,7 @@ export function SalesPage() {
                   <Table.Th>{t.common.customer}</Table.Th>
                   <Table.Th ta="right">{t.sales.items}</Table.Th>
                   <Table.Th ta="right">{t.common.total}</Table.Th>
+                  <Table.Th>{t.sales.payment}</Table.Th>
                   <Table.Th>{t.sales.where}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
@@ -66,9 +67,10 @@ export function SalesPage() {
                   <Table.Tr key={s.id} onClick={() => setSelected(s)} style={{ cursor: 'pointer' }}>
                     <Table.Td>{s.id}</Table.Td>
                     <Table.Td>{formatDateTime(s.saleDate)}</Table.Td>
-                    <Table.Td>{s.customer.name}</Table.Td>
+                    <Table.Td>{s.customer?.name ?? t.sales.walkIn}</Table.Td>
                     <Table.Td ta="right">{s.items.reduce((n, i) => n + i.quantity, 0)}</Table.Td>
                     <Table.Td ta="right" fw={600}>{formatMoney(s.total)}</Table.Td>
+                    <Table.Td>{t.payment[s.paymentMethod]}</Table.Td>
                     <Table.Td><SaleBadge sale={s} /></Table.Td>
                   </Table.Tr>
                 ))}
@@ -83,7 +85,7 @@ export function SalesPage() {
       <Drawer opened={selected !== null} onClose={() => setSelected(null)} position="right" title={selected ? t.sales.sale(selected.id) : ''}>
         {selected && (
           <Stack>
-            <Text size="sm" c="dimmed">{formatDateTime(selected.saleDate)} · {selected.customer.name}</Text>
+            <Text size="sm" c="dimmed">{formatDateTime(selected.saleDate)} · {selected.customer?.name ?? t.sales.walkIn} · {t.payment[selected.paymentMethod]}</Text>
             <Table>
               <Table.Tbody>
                 {selected.items.map((item) => (
@@ -95,6 +97,8 @@ export function SalesPage() {
               </Table.Tbody>
             </Table>
             <Text fw={700} ta="right">{t.sales.totalLine(formatMoney(selected.total))}</Text>
+            <Button component="a" href={paths.admin.receipt(selected.id)} target="_blank" rel="noopener" variant="default"
+              leftSection={<IconPrinter size={16} />}>{t.sales.receipt}</Button>
             {selected.channel === 'ONLINE' && (
               <Text size="sm" c="dimmed">{t.sales.onlineNote(selected.orderNumber ?? '')}</Text>
             )}

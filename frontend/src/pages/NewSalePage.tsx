@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActionIcon, Alert, Badge, Button, Card, Group, Modal, NumberInput, Paper, Select, Stack, Table, Text, Title } from '@mantine/core'
+import { ActionIcon, Alert, Badge, Button, Card, Group, Modal, NumberInput, Paper, SegmentedControl, Select, Stack, Table, Text, Title } from '@mantine/core'
 import { useDebouncedValue, useHotkeys } from '@mantine/hooks'
-import { IconShoppingCartCheck, IconTrash } from '@tabler/icons-react'
+import { IconPrinter, IconShoppingCartCheck, IconTrash } from '@tabler/icons-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useBlocker } from 'react-router'
 import { api } from '../api/client'
-import type { Customer, Page, Product, Sale } from '../api/types'
+import type { Customer, Page, PaymentMethod, Product, Sale } from '../api/types'
 import { Price } from '../components/Price'
 import { ProductThumb } from '../components/ProductThumb'
 import { t } from '../i18n'
@@ -26,6 +26,7 @@ export function NewSalePage() {
   const productSearchRef = useRef<HTMLInputElement>(null)
   const [customerId, setCustomerId] = useState<string | null>(null)
   const [customerSearch, setCustomerSearch] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
   const [productSearch, setProductSearch] = useState('')
   const [debouncedCustomerSearch] = useDebouncedValue(customerSearch, 250)
   const [debouncedProductSearch] = useDebouncedValue(productSearch, 250)
@@ -72,7 +73,7 @@ export function NewSalePage() {
     mutationFn: () =>
       api<Sale>('/api/sales', {
         method: 'POST',
-        body: { customerId: Number(customerId), items: cart.map((l) => ({ productId: l.product.id, quantity: l.quantity })) },
+        body: { customerId: customerId ? Number(customerId) : null, paymentMethod, items: cart.map((l) => ({ productId: l.product.id, quantity: l.quantity })) },
       }),
     onSuccess: (sale) => {
       notifySuccess(t.till.recordedToast(sale.id, formatMoney(sale.total)))
@@ -80,12 +81,14 @@ export function NewSalePage() {
       setCart([])
       setCustomerId(null)
       setCustomerSearch('')
+      setPaymentMethod('CASH')
       refresh()
       productSearchRef.current?.focus()
     },
   })
 
-  const canComplete = Boolean(customerId) && cart.length > 0
+  // The customer is optional: without one it's a walk-in sale
+  const canComplete = cart.length > 0
   function complete() {
     if (canComplete && !checkout.isPending) checkout.mutate()
   }
@@ -126,6 +129,8 @@ export function NewSalePage() {
         {lastSale && (
           <Alert color="green" title={t.till.recorded(lastSale.id)}>
             {t.till.recordedDetail(lastSale.items.length, formatMoney(lastSale.total))} <Link to={paths.admin.sales}>{t.till.seeAllSales}</Link>
+            <Button component="a" href={paths.admin.receipt(lastSale.id)} target="_blank" rel="noopener" size="xs" variant="light"
+              leftSection={<IconPrinter size={14} />} ml="sm">{t.till.printReceipt}</Button>
           </Alert>
         )}
 
@@ -223,11 +228,18 @@ export function NewSalePage() {
             data={customerOptions}
             value={customerId}
             onChange={setCustomerId}
+            clearable
             searchValue={customerSearch}
             onSearchChange={setCustomerSearch}
             nothingFoundMessage={pickerMessage(customers, t.till.noCustomer)}
             filter={({ options }) => options}
           />
+          <Stack gap={4}>
+            <Text size="sm" fw={500} id="till-payment-label">{t.till.payment}</Text>
+            <SegmentedControl fullWidth aria-labelledby="till-payment-label" value={paymentMethod}
+              onChange={(value) => setPaymentMethod(value as PaymentMethod)}
+              data={(['CASH', 'CARD', 'TRANSFER'] as const).map((m) => ({ value: m, label: t.payment[m] }))} />
+          </Stack>
           <Group justify="space-between" c="dimmed">
             <Text size="sm">{t.till.items}</Text>
             <Text size="sm" className="tabular">{itemCount}</Text>
@@ -246,7 +258,6 @@ export function NewSalePage() {
               disabled={!canComplete} loading={checkout.isPending} onClick={complete}>
               {t.till.complete}
             </Button>
-            {!customerId && cart.length > 0 && <Text size="sm" c="dimmed">{t.till.chooseCustomer}</Text>}
           </Stack>
         </Stack>
       </Paper>

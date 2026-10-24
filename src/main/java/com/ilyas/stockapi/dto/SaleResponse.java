@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.dto;
 
+import com.ilyas.stockapi.entity.PaymentMethod;
 import com.ilyas.stockapi.entity.Sale;
 import com.ilyas.stockapi.entity.SaleChannel;
 import com.ilyas.stockapi.entity.SaleStatus;
@@ -9,12 +10,13 @@ import java.util.List;
 
 public record SaleResponse(
         Long id,
-        CustomerSummary customer,
+        CustomerSummary customer, // null for a walk-in customer
         Instant saleDate,
         List<SaleItemResponse> items,
         BigDecimal total,
         SaleChannel channel,
         SaleStatus status,
+        PaymentMethod paymentMethod,
         String orderNumber) {
 
     public static SaleResponse from(Sale sale) {
@@ -26,6 +28,7 @@ public record SaleResponse(
                 sale.getTotal(),
                 sale.getChannel(),
                 sale.getStatus(),
+                sale.getPaymentMethod(),
                 sale.getOrderNumber());
     }
 }

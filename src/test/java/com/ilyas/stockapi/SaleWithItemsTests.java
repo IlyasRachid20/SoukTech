@@ -132,6 +132,27 @@ class SaleWithItemsTests {
 	}
 
 	@Test
+	void walkInSaleHasNoCustomerAndIsPaidInCashByDefault() throws Exception {
+		postJson("/api/sales", "{\"items\":[{\"productId\":" + cable + ",\"quantity\":1}]}")
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.customer").doesNotExist())
+				.andExpect(jsonPath("$.paymentMethod").value("CASH"))
+				.andExpect(jsonPath("$.total").value(49.90));
+
+		// A walk-in sale shows up in the list and in the reports like any other
+		mockMvc.perform(get("/api/sales"))
+				.andExpect(jsonPath("$.content[0].customer").doesNotExist());
+	}
+
+	@Test
+	void paymentMethodIsKept() throws Exception {
+		postJson("/api/sales", "{\"customerId\":" + customer + ",\"paymentMethod\":\"CARD\",\"items\":["
+				+ "{\"productId\":" + cable + ",\"quantity\":1}]}")
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.paymentMethod").value("CARD"));
+	}
+
+	@Test
 	void saleWithoutItemsStillWorks() throws Exception {
 		postJson("/api/sales", "{\"customerId\":" + customer + "}")
 				.andExpect(status().isCreated())

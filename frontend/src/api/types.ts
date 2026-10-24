@@ -80,14 +80,18 @@ export interface SaleItem {
 // A counter sale is STORE / COMPLETED; an online order is ONLINE and moves through OrderStatus
 export type OrderStatus = 'NEW' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'RETURNED'
 
+export type PaymentMethod = 'CASH' | 'CARD' | 'TRANSFER'
+
 export interface Sale {
   id: number
-  customer: Summary
+  // null for a walk-in customer
+  customer: Summary | null
   saleDate: string
   items: SaleItem[]
   total: number
   channel: 'STORE' | 'ONLINE'
   status: 'COMPLETED' | OrderStatus
+  paymentMethod: PaymentMethod
   orderNumber: string | null
 }
 

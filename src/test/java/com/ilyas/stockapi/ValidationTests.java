@@ -111,10 +111,9 @@ class ValidationTests {
 	}
 
 	@Test
-	void saleWithoutCustomerIsRejected() throws Exception {
-		postJson("/api/sales", "{}")
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.errors.customerId").exists());
+	void saleWithUnknownPaymentMethodIsRejected() throws Exception {
+		postJson("/api/sales", "{\"paymentMethod\":\"BITCOIN\"}")
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test

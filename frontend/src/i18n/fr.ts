@@ -97,7 +97,8 @@ export const fr = {
     subtitle: 'Caisse',
     addProduct: 'Ajouter un produit',
     searchProduct: 'Rechercher un produit par nom',
-    searchCustomer: 'Rechercher un client',
+    searchCustomer: 'Client de passage (ou rechercher un client)',
+    payment: 'Paiement',
     noProduct: 'Aucun produit trouvé',
     noCustomer: 'Aucun client trouvé : ajoutez-le dans Clients',
     emptyCart: 'Aucun article : ajoutez des produits ci-dessus.',
@@ -109,12 +110,12 @@ export const fr = {
     items: 'Articles',
     total: (amount: string) => `Total : ${amount}`,
     complete: 'Encaisser',
-    chooseCustomer: 'Choisissez le client pour encaisser.',
     notRecorded: "La vente n'a pas été enregistrée",
     recorded: (id: number) => `Vente n° ${id} enregistrée`,
     recordedToast: (id: number, total: string) => `Vente n° ${id} enregistrée : ${total}`,
     recordedDetail: (lines: number, total: string) => `${lines} ligne${lines < 2 ? '' : 's'}, total ${total}.`,
     seeAllSales: 'Voir toutes les ventes',
+    printReceipt: 'Imprimer le ticket',
     option: (name: string, price: string, previous: string | null, stock: number) =>
       `${name} · ${price}${previous ? ` (avant ${previous})` : ''} · ${stock === 0 ? 'rupture' : `${stock} en stock`}`,
     inStock: (count: number) => `${count} en stock`,
@@ -126,8 +127,27 @@ export const fr = {
     discard: 'Abandonner la vente et quitter',
   },
 
+  payment: {
+    CASH: 'Espèces',
+    CARD: 'Carte',
+    TRANSFER: 'Virement',
+  },
+
+  receipt: {
+    title: (id: number) => `Ticket n° ${id}`,
+    print: 'Imprimer',
+    back: 'Retour aux ventes',
+    customer: (name: string) => `Client : ${name}`,
+    paidBy: (method: string) => `Payé : ${method}`,
+    total: 'Total',
+    thanks: 'Merci de votre visite !',
+  },
+
   sales: {
     title: 'Ventes',
+    walkIn: 'Client de passage',
+    payment: 'Paiement',
+    receipt: 'Ticket',
     newSale: 'Nouvelle vente',
     number: 'N°',
     items: 'Articles',
