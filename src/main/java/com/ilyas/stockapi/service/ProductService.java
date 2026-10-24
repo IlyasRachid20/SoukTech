@@ -127,8 +127,7 @@ public class ProductService {
         Product product = productRepository.findByIdForUpdate(id).orElseThrow(NotFoundException::new);
         int newQuantity = product.getQuantity() + request.quantityChange();
         if (newQuantity < 0) {
-            throw new ConflictException("Cannot remove " + (-request.quantityChange()) + " from product '"
-                    + product.getName() + "': only " + product.getQuantity() + " in stock");
+            throw new ConflictException("error.product.cannotRemove", -request.quantityChange(), product.getName(), product.getQuantity());
         }
         product.setQuantity(newQuantity);
         stockMovements.record(product, MovementType.ADJUSTMENT, request.quantityChange(), request.reason(), null);
@@ -140,8 +139,7 @@ public class ProductService {
         Product product = productRepository.findById(id).orElseThrow(NotFoundException::new);
         long sold = saleItemRepository.countByProductId(id);
         if (sold > 0) {
-            throw new ConflictException("Product '" + product.getName()
-                    + "' cannot be deleted: it appears in " + sold + " sale item(s)");
+            throw new ConflictException("error.product.sold", product.getName(), sold);
         }
         // Never sold, so its history only holds its own restocks, corrections and price changes
         stockMovements.deleteHistoryOf(id);
@@ -155,6 +153,6 @@ public class ProductService {
             return null;
         }
         return categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new BadRequestException("Category " + categoryId + " does not exist"));
+                .orElseThrow(() -> new BadRequestException("error.category.unknown", String.valueOf(categoryId)));
     }
 }

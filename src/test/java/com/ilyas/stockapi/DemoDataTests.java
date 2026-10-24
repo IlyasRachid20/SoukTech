@@ -120,9 +120,9 @@ class DemoDataTests {
 				.extracting(CategoryResponse::name, CategoryResponse::productCount)
 				.containsExactly(
 						org.assertj.core.groups.Tuple.tuple("Audio", 1L),
-						org.assertj.core.groups.Tuple.tuple("Chargers & cables", 2L),
-						org.assertj.core.groups.Tuple.tuple("Phones", 3L),
-						org.assertj.core.groups.Tuple.tuple("Protection", 2L));
+						org.assertj.core.groups.Tuple.tuple("Chargeurs et câbles", 2L),
+						org.assertj.core.groups.Tuple.tuple("Protection", 2L),
+						org.assertj.core.groups.Tuple.tuple("Téléphones", 3L));
 	}
 
 	@Test
@@ -132,7 +132,7 @@ class DemoDataTests {
 		productRepository.findAll().forEach(p -> previous.put(p.getName(), p.getPreviousPriceAt(now)));
 
 		assertThat(previous.get("Galaxy S26")).isEqualByComparingTo("9999.00");
-		assertThat(previous.get("Phone Case")).isEqualByComparingTo("149.00");
+		assertThat(previous.get("Coque de téléphone")).isEqualByComparingTo("149.00");
 		assertThat(previous.get("AirPods Pro 3")).isNull();
 		assertThat(priceChangeRepository.count()).isEqualTo(3);
 		// Sales keep the price of their day: the phone sold at 9999 before the drop, at 9500 after
@@ -209,7 +209,7 @@ class DemoDataTests {
 		}
 
 		var movements = stockMovementRepository.findAll();
-		assertThat(movements).anyMatch(m -> m.getType().name().equals("RESTOCK") && "Delivery #1042".equals(m.getReason()));
+		assertThat(movements).anyMatch(m -> m.getType().name().equals("RESTOCK") && "Livraison n° 1042".equals(m.getReason()));
 		assertThat(movements).anyMatch(m -> m.getType().name().equals("ADJUSTMENT") && m.getQuantityChange() == -3);
 		// A sale's stock movement carries the same (moved back) date as the sale
 		var sale = saleRepository.findAll().get(0);

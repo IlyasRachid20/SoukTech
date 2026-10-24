@@ -56,13 +56,12 @@ public class CategoryService {
         Category category = categoryRepository.findById(id).orElseThrow(NotFoundException::new);
         long products = productRepository.countByCategoryId(id);
         if (products > 0) {
-            throw new ConflictException("Category '" + category.getName()
-                    + "' cannot be deleted: it has " + products + " product(s)");
+            throw new ConflictException("error.category.notEmpty", category.getName(), products);
         }
         categoryRepository.delete(category);
     }
 
     private static ConflictException alreadyExists(String name) {
-        return new ConflictException("A category named '" + name + "' already exists");
+        return new ConflictException("error.category.nameTaken", name);
     }
 }

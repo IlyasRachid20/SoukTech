@@ -6,28 +6,24 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from '../api/client'
 import type { OrderDetail, OrderStatus, OrderSummary, Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
-import { formatDateTime, formatMoney } from '../utils/format'
+import { t } from '../i18n'
+import { formatActor, formatDateTime, formatMoney } from '../utils/format'
 import { notifyError, notifySuccess } from '../utils/notify'
 import { ORDER_STATUS } from '../utils/orderStatus'
 import { useRefreshStock } from '../utils/refresh'
 
 // The buttons for the next steps (cancelling or a return also puts the products back in stock)
 const ACTIONS: Partial<Record<OrderStatus, { label: string; color?: string; variant?: 'filled' | 'light' }>> = {
-  CONFIRMED: { label: 'Confirm (customer called)' },
-  SHIPPED: { label: 'Mark as shipped' },
-  DELIVERED: { label: 'Delivered, cash collected', color: 'teal' },
-  CANCELLED: { label: 'Cancel the order', color: 'red', variant: 'light' },
-  RETURNED: { label: 'Refused at the door', color: 'red', variant: 'light' },
+  CONFIRMED: { label: t.orders.actions.CONFIRMED },
+  SHIPPED: { label: t.orders.actions.SHIPPED },
+  DELIVERED: { label: t.orders.actions.DELIVERED, color: 'teal' },
+  CANCELLED: { label: t.orders.actions.CANCELLED, color: 'red', variant: 'light' },
+  RETURNED: { label: t.orders.actions.RETURNED, color: 'red', variant: 'light' },
 }
 
 const TABS: { value: string; label: string }[] = [
-  { value: 'NEW', label: 'To confirm' },
-  { value: 'CONFIRMED', label: 'Confirmed' },
-  { value: 'SHIPPED', label: 'Shipped' },
-  { value: 'DELIVERED', label: 'Delivered' },
-  { value: 'CANCELLED', label: 'Cancelled' },
-  { value: 'RETURNED', label: 'Returned' },
-  { value: 'ALL', label: 'All' },
+  ...(['NEW', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'RETURNED'] as const).map((status) => ({ value: status, label: t.orders.status[status] })),
+  { value: 'ALL', label: t.orders.all },
 ]
 
 // Online orders (cash on delivery): the cashier calls to confirm, then ships; cancelling before
@@ -50,7 +46,7 @@ export function OrdersPage() {
 
   return (
     <Stack>
-      <Title order={2}>Online orders</Title>
+      <Title order={2}>{t.orders.title}</Title>
       <Group justify="space-between" align="flex-end">
         <Tabs value={tab} onChange={(value) => { setTab(value ?? 'NEW'); setPage(1) }}>
           <Tabs.List>
@@ -62,7 +58,7 @@ export function OrdersPage() {
             ))}
           </Tabs.List>
         </Tabs>
-        <TextInput placeholder="Number, name or phone" leftSection={<IconSearch size={16} />} value={search} w={260}
+        <TextInput placeholder={t.orders.search} leftSection={<IconSearch size={16} />} value={search} w={260}
           onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} />
       </Group>
 
@@ -73,13 +69,13 @@ export function OrdersPage() {
               <Table striped highlightOnHover>
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Order</Table.Th>
-                    <Table.Th>Placed</Table.Th>
-                    <Table.Th>Customer</Table.Th>
-                    <Table.Th>City</Table.Th>
-                    <Table.Th ta="right">Items</Table.Th>
-                    <Table.Th ta="right">To collect</Table.Th>
-                    <Table.Th>Status</Table.Th>
+                    <Table.Th>{t.orders.order}</Table.Th>
+                    <Table.Th>{t.orders.placed}</Table.Th>
+                    <Table.Th>{t.common.customer}</Table.Th>
+                    <Table.Th>{t.orders.city}</Table.Th>
+                    <Table.Th ta="right">{t.orders.items}</Table.Th>
+                    <Table.Th ta="right">{t.orders.toCollect}</Table.Th>
+                    <Table.Th>{t.orders.statusColumn}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -97,13 +93,13 @@ export function OrdersPage() {
                 </Table.Tbody>
               </Table>
             </Table.ScrollContainer>
-            {orders.data.content.length === 0 && <Text c="dimmed">No orders here</Text>}
+            {orders.data.content.length === 0 && <Text c="dimmed">{t.orders.none}</Text>}
             {orders.data.page.totalPages > 1 && <Pagination total={orders.data.page.totalPages} value={page} onChange={setPage} />}
           </>
         )}
       </QueryState>
 
-      <Drawer opened={selectedId !== null} onClose={() => setSelectedId(null)} position="right" size="md" title="Order">
+      <Drawer opened={selectedId !== null} onClose={() => setSelectedId(null)} position="right" size="md" title={t.orders.order}>
         {selectedId !== null && <OrderPanel id={selectedId} />}
       </Drawer>
     </Stack>
@@ -121,7 +117,7 @@ function OrderPanel({ id }: { id: number }) {
       method: 'POST', body: { status, note: note.trim() || null },
     }),
     onSuccess: (updated) => {
-      notifySuccess(`${updated.orderNumber}: ${ORDER_STATUS[updated.status].label.toLowerCase()}`)
+      notifySuccess(t.orders.changed(updated.orderNumber, ORDER_STATUS[updated.status].label))
       setNote('')
       queryClient.setQueryData(['orders', id], updated)
       queryClient.invalidateQueries({ queryKey: ['orders'] })
@@ -143,7 +139,7 @@ function OrderPanel({ id }: { id: number }) {
             <Text fw={600}>{order.data.delivery.name}</Text>
             <Anchor href={`tel:${order.data.delivery.phone}`} size="sm"><IconPhone size={14} /> {order.data.delivery.phone}</Anchor>
             <Text size="sm">{order.data.delivery.address}, {order.data.delivery.city}</Text>
-            {order.data.delivery.note && <Text size="sm" c="dimmed">Note: {order.data.delivery.note}</Text>}
+            {order.data.delivery.note && <Text size="sm" c="dimmed">{t.orders.note(order.data.delivery.note)}</Text>}
           </Stack>
           <Table>
             <Table.Tbody>
@@ -154,18 +150,18 @@ function OrderPanel({ id }: { id: number }) {
                 </Table.Tr>
               ))}
               <Table.Tr>
-                <Table.Td c="dimmed">Delivery</Table.Td>
-                <Table.Td ta="right">{order.data.deliveryFee === 0 ? 'Free' : formatMoney(order.data.deliveryFee)}</Table.Td>
+                <Table.Td c="dimmed">{t.orders.delivery}</Table.Td>
+                <Table.Td ta="right">{order.data.deliveryFee === 0 ? t.common.free : formatMoney(order.data.deliveryFee)}</Table.Td>
               </Table.Tr>
             </Table.Tbody>
           </Table>
-          <Text fw={700} ta="right">To collect {formatMoney(order.data.total)}</Text>
+          <Text fw={700} ta="right">{t.orders.toCollectTotal(formatMoney(order.data.total))}</Text>
 
           {order.data.nextStatuses.length > 0 && (
             <>
-              <Divider label="Next step" labelPosition="left" />
-              <Textarea placeholder="Note (optional), e.g. why it's cancelled" rows={2} maxLength={255} value={note}
-                onChange={(e) => setNote(e.currentTarget.value)} aria-label="Note" />
+              <Divider label={t.orders.nextStep} labelPosition="left" />
+              <Textarea placeholder={t.orders.notePlaceholder} rows={2} maxLength={255} value={note}
+                onChange={(e) => setNote(e.currentTarget.value)} aria-label={t.orders.noteLabel} />
               <Stack gap="xs">
                 {order.data.nextStatuses.map((status) => (
                   <Button key={status} color={ACTIONS[status]?.color} variant={ACTIONS[status]?.variant ?? 'filled'}
@@ -177,11 +173,11 @@ function OrderPanel({ id }: { id: number }) {
             </>
           )}
 
-          <Divider label="History" labelPosition="left" />
+          <Divider label={t.orders.history} labelPosition="left" />
           <Timeline active={order.data.history.length - 1} bulletSize={14} lineWidth={2}>
             {order.data.history.map((step, index) => (
               <Timeline.Item key={index} title={ORDER_STATUS[step.status].label}>
-                <Text size="xs" c="dimmed">{formatDateTime(step.changedAt)} · {step.changedBy}</Text>
+                <Text size="xs" c="dimmed">{formatDateTime(step.changedAt)} · {formatActor(step.changedBy)}</Text>
                 {step.note && <Text size="sm">{step.note}</Text>}
               </Timeline.Item>
             ))}

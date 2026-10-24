@@ -4,8 +4,9 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCategories } from '../api/categories'
 import { api } from '../api/client'
 import type { PriceChange, Product } from '../api/types'
-import { formatDateTime, formatMoney } from '../utils/format'
+import { formatActor, formatDateTime, formatMoney } from '../utils/format'
 import { QueryState } from './QueryState'
+import { t } from '../i18n'
 import { notifySuccess, showApiErrors } from '../utils/notify'
 import { useRefreshStock } from '../utils/refresh'
 
@@ -29,8 +30,8 @@ export function ProductFormModal({ opened, onClose, product }: ModalProps & { pr
       minQuantity: product?.minQuantity ?? (0 as number | string),
     },
     validate: {
-      name: (v) => (v.trim() ? null : 'Enter a name'),
-      price: (v) => (v === '' || Number(v) < 0 ? 'Enter a price of 0 or more' : null),
+      name: (v) => (v.trim() ? null : t.common.enterName),
+      price: (v) => (v === '' || Number(v) < 0 ? t.products.form.enterPrice : null),
     },
   })
 
@@ -49,7 +50,7 @@ export function ProductFormModal({ opened, onClose, product }: ModalProps & { pr
         : api<Product>('/api/products', { method: 'POST', body: { ...body, quantity: Number(values.quantity) || 0 } })
     },
     onSuccess: (saved) => {
-      notifySuccess(product ? `${saved.name} updated` : `${saved.name} created`)
+      notifySuccess(product ? t.common.updated(saved.name) : t.products.created(saved.name))
       refresh()
       onClose()
     },
@@ -57,27 +58,27 @@ export function ProductFormModal({ opened, onClose, product }: ModalProps & { pr
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title={product ? `Edit ${product.name}` : 'New product'}>
+    <Modal opened={opened} onClose={onClose} title={product ? t.products.form.editTitle(product.name) : t.products.form.newTitle}>
       <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
         <Stack>
-          <TextInput label="Name" data-autofocus {...form.getInputProps('name')} />
+          <TextInput label={t.common.name} data-autofocus {...form.getInputProps('name')} />
           <Select
-            label="Category"
-            placeholder="No category"
+            label={t.products.category}
+            placeholder={t.products.form.noCategory}
             clearable
             data={(categories.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
             {...form.getInputProps('categoryId')}
           />
-          <Textarea label="Description (optional)" placeholder="What the customer should know, for the online shop"
+          <Textarea label={t.products.form.description} placeholder={t.products.form.descriptionPlaceholder}
             rows={3} maxLength={2000} {...form.getInputProps('description')} />
-          <NumberInput label="Price (MAD)" min={0} decimalScale={2} fixedDecimalScale {...form.getInputProps('price')} />
-          {!product && <NumberInput label="Initial stock" min={0} allowDecimal={false} {...form.getInputProps('quantity')} />}
-          <NumberInput label="Minimum stock (low-stock alert)" min={0} allowDecimal={false} {...form.getInputProps('minQuantity')} />
-          <Switch label="Show in the online shop" description="A hidden product can still be sold at the counter"
+          <NumberInput label={t.products.form.price} min={0} decimalScale={2} fixedDecimalScale {...form.getInputProps('price')} />
+          {!product && <NumberInput label={t.products.form.initialStock} min={0} allowDecimal={false} {...form.getInputProps('quantity')} />}
+          <NumberInput label={t.products.form.minimum} min={0} allowDecimal={false} {...form.getInputProps('minQuantity')} />
+          <Switch label={t.products.form.published} description={t.products.form.publishedHint}
             {...form.getInputProps('published', { type: 'checkbox' })} />
           <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>Cancel</Button>
-            <Button type="submit" loading={save.isPending}>{product ? 'Save' : 'Create'}</Button>
+            <Button variant="default" onClick={onClose}>{t.common.cancel}</Button>
+            <Button type="submit" loading={save.isPending}>{product ? t.common.save : t.products.form.create}</Button>
           </Group>
         </Stack>
       </form>
@@ -93,16 +94,16 @@ export function PriceHistoryModal({ onClose, product }: { onClose: () => void; p
   })
 
   return (
-    <Modal opened onClose={onClose} title={`Price history: ${product.name}`} size="lg">
+    <Modal opened onClose={onClose} title={t.products.priceHistory.title(product.name)} size="lg">
       <QueryState isPending={history.isPending} error={history.error}>
         {history.data?.length ? (
           <Table>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Date</Table.Th>
-                <Table.Th ta="right">Old price</Table.Th>
-                <Table.Th ta="right">New price</Table.Th>
-                <Table.Th>By</Table.Th>
+                <Table.Th>{t.common.date}</Table.Th>
+                <Table.Th ta="right">{t.products.priceHistory.oldPrice}</Table.Th>
+                <Table.Th ta="right">{t.products.priceHistory.newPrice}</Table.Th>
+                <Table.Th>{t.common.by}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -111,16 +112,16 @@ export function PriceHistoryModal({ onClose, product }: { onClose: () => void; p
                   <Table.Td>{formatDateTime(c.changedAt)}</Table.Td>
                   <Table.Td ta="right">{formatMoney(c.oldPrice)}</Table.Td>
                   <Table.Td ta="right" c={c.newPrice < c.oldPrice ? 'green.8' : 'red.8'}>{formatMoney(c.newPrice)}</Table.Td>
-                  <Table.Td>{c.changedBy}</Table.Td>
+                  <Table.Td>{formatActor(c.changedBy)}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
           </Table>
         ) : (
-          <Text c="dimmed" size="sm">The price hasn't changed since the product was created.</Text>
+          <Text c="dimmed" size="sm">{t.products.priceHistory.unchanged}</Text>
         )}
         <Text c="dimmed" size="xs" mt="md">
-          After a price drop, the old price is shown struck through for 30 days: the lowest price of the 30 days before the drop.
+          {t.products.priceHistory.rule}
         </Text>
       </QueryState>
     </Modal>
@@ -135,10 +136,10 @@ export function StockChangeModal({ opened, onClose, product, mode }: ModalProps 
     initialValues: { quantity: '' as number | string, reason: '' },
     validate: {
       quantity: (v) =>
-        v === '' ? 'Enter a quantity'
-          : isRestock && Number(v) < 1 ? 'Enter at least 1'
-            : !isRestock && Number(v) === 0 ? 'Must not be 0' : null,
-      reason: (v) => (!isRestock && !v.trim() ? 'Explain the correction' : null),
+        v === '' ? t.products.stockChange.enterQuantity
+          : isRestock && Number(v) < 1 ? t.products.stockChange.atLeast1
+            : !isRestock && Number(v) === 0 ? t.products.stockChange.notZero : null,
+      reason: (v) => (!isRestock && !v.trim() ? t.products.stockChange.explain : null),
     },
   })
 
@@ -148,7 +149,7 @@ export function StockChangeModal({ opened, onClose, product, mode }: ModalProps 
         ? api<Product>(`/api/products/${product.id}/restock`, { method: 'POST', body: { quantity: Number(quantity), reason: reason || null } })
         : api<Product>(`/api/products/${product.id}/adjustments`, { method: 'POST', body: { quantityChange: Number(quantity), reason } }),
     onSuccess: (saved) => {
-      notifySuccess(`${saved.name}: ${saved.quantity} in stock`)
+      notifySuccess(t.products.stockChange.done(saved.name, saved.quantity))
       refresh()
       onClose()
     },
@@ -156,25 +157,25 @@ export function StockChangeModal({ opened, onClose, product, mode }: ModalProps 
   })
 
   return (
-    <Modal opened={opened} onClose={onClose} title={`${isRestock ? 'Restock' : 'Stock correction'}: ${product.name}`}>
+    <Modal opened={opened} onClose={onClose} title={isRestock ? t.products.stockChange.restockTitle(product.name) : t.products.stockChange.adjustTitle(product.name)}>
       <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
         <Stack>
-          <Text size="sm" c="dimmed">Currently {product.quantity} in stock</Text>
+          <Text size="sm" c="dimmed">{t.products.stockChange.current(product.quantity)}</Text>
           <NumberInput
-            label={isRestock ? 'Quantity received' : 'Change (negative to remove, e.g. -2)'}
+            label={isRestock ? t.products.stockChange.received : t.products.stockChange.change}
             allowDecimal={false}
             min={isRestock ? 1 : undefined}
             data-autofocus
             {...form.getInputProps('quantity')}
           />
           <TextInput
-            label={isRestock ? 'Reason (optional)' : 'Reason'}
-            placeholder={isRestock ? 'e.g. Delivery #42' : 'e.g. Broken screen'}
+            label={isRestock ? t.products.stockChange.reasonOptional : t.products.stockChange.reason}
+            placeholder={isRestock ? t.products.stockChange.restockPlaceholder : t.products.stockChange.adjustPlaceholder}
             {...form.getInputProps('reason')}
           />
           <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>Cancel</Button>
-            <Button type="submit" loading={save.isPending}>{isRestock ? 'Add to stock' : 'Apply correction'}</Button>
+            <Button variant="default" onClick={onClose}>{t.common.cancel}</Button>
+            <Button type="submit" loading={save.isPending}>{isRestock ? t.products.stockChange.addToStock : t.products.stockChange.apply}</Button>
           </Group>
         </Stack>
       </form>

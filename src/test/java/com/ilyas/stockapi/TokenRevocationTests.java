@@ -123,10 +123,10 @@ class TokenRevocationTests {
 
 		as(sara, post("/api/auth/password"), "{\"currentPassword\":\"not-my-password\",\"newPassword\":\"sara-password-2\"}")
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.error").value("The current password is incorrect"));
+				.andExpect(jsonPath("$.errors.currentPassword").value("The current password is incorrect"));
 		as(sara, post("/api/auth/password"), "{\"currentPassword\":\"sara-password-1\",\"newPassword\":\"sara-password-1\"}")
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.error").value("The new password must be different from the current one"));
+				.andExpect(jsonPath("$.errors.newPassword").value("The new password must be different from the current one"));
 		as(sara, post("/api/auth/password"), "{\"currentPassword\":\"sara-password-1\",\"newPassword\":\"short\"}")
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.errors.newPassword").exists());

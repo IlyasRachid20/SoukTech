@@ -6,6 +6,7 @@ import { api } from '../api/client'
 import type { Product, ProductImage } from '../api/types'
 import { prepareImage } from '../utils/images'
 import { messageOf, notifyError, notifySuccess } from '../utils/notify'
+import { t } from '../i18n'
 import { QueryState } from './QueryState'
 
 const MAX_PICTURES = 6
@@ -31,7 +32,7 @@ export function ProductPicturesModal({ onClose, product }: { onClose: () => void
       }
     },
     onMutate: () => setUploadError(null),
-    onSuccess: (_, files) => notifySuccess(files.length > 1 ? `${files.length} pictures added` : 'Picture added'),
+    onSuccess: (_, files) => notifySuccess(t.products.pictures.added(files.length)),
     onError: (error) => setUploadError(messageOf(error)),
     onSettled: refresh,
   })
@@ -47,7 +48,7 @@ export function ProductPicturesModal({ onClose, product }: { onClose: () => void
   })
 
   return (
-    <Modal opened onClose={onClose} title={`Pictures: ${product.name}`} size="lg">
+    <Modal opened onClose={onClose} title={t.products.pictures.title(product.name)} size="lg">
       <Stack>
         <QueryState isPending={false} error={current.error}>
           {pictures.length ? (
@@ -55,19 +56,19 @@ export function ProductPicturesModal({ onClose, product }: { onClose: () => void
               {pictures.map((picture, index) => (
                 <Card key={picture.id} withBorder padding="xs">
                   <Card.Section>
-                    <Image src={picture.url} alt={`Picture ${index + 1} of ${product.name}`} h={140} fit="contain" bg="gray.0" />
+                    <Image src={picture.url} alt={t.products.pictures.alt(index + 1, product.name)} h={140} fit="contain" bg="gray.0" />
                   </Card.Section>
                   <Group justify="space-between" mt="xs">
-                    {index === 0 ? <Badge size="sm" variant="light">Cover</Badge> : (
-                      <Tooltip label="Use as cover">
-                        <ActionIcon variant="subtle" aria-label={`Use picture ${index + 1} as cover`}
+                    {index === 0 ? <Badge size="sm" variant="light">{t.products.pictures.cover}</Badge> : (
+                      <Tooltip label={t.products.pictures.useAsCover}>
+                        <ActionIcon variant="subtle" aria-label={t.products.pictures.useAsCoverLabel(index + 1)}
                           loading={makeCover.isPending && makeCover.variables?.id === picture.id}
                           onClick={() => makeCover.mutate(picture)}>
                           <IconStar size={16} />
                         </ActionIcon>
                       </Tooltip>
                     )}
-                    <ActionIcon variant="subtle" color="red" aria-label={`Delete picture ${index + 1}`}
+                    <ActionIcon variant="subtle" color="red" aria-label={t.products.pictures.delete(index + 1)}
                       loading={remove.isPending && remove.variables?.id === picture.id}
                       onClick={() => remove.mutate(picture)}>
                       <IconTrash size={16} />
@@ -77,18 +78,18 @@ export function ProductPicturesModal({ onClose, product }: { onClose: () => void
               ))}
             </SimpleGrid>
           ) : (
-            <Text c="dimmed" size="sm">No pictures yet. The first one becomes the product's cover.</Text>
+            <Text c="dimmed" size="sm">{t.products.pictures.none}</Text>
           )}
         </QueryState>
 
         {uploadError && <Text c="red" size="sm">{uploadError}</Text>}
         <Group justify="space-between">
-          <Text c="dimmed" size="xs">JPEG or PNG, up to {MAX_PICTURES} per product. Large photos are shrunk before sending.</Text>
+          <Text c="dimmed" size="xs">{t.products.pictures.hint(MAX_PICTURES)}</Text>
           <FileButton onChange={(files) => files.length && upload.mutate(files)} accept="image/*" multiple>
             {(props) => (
               <Button {...props} leftSection={<IconUpload size={16} />} loading={upload.isPending}
                 disabled={pictures.length >= MAX_PICTURES}>
-                Add pictures
+                {t.products.pictures.add}
               </Button>
             )}
           </FileButton>

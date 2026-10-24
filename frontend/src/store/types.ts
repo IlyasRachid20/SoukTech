@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 // Shapes of the online shop's public API (/api/shop), see ShopDtos.java
 
 export type Availability = 'IN_STOCK' | 'FEW_LEFT' | 'OUT_OF_STOCK'
@@ -62,14 +64,7 @@ export interface OrderView {
 }
 
 // What the customer reads for each status (cash on delivery: the shop calls before shipping)
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  NEW: 'Received',
-  CONFIRMED: 'Confirmed',
-  SHIPPED: 'On its way',
-  DELIVERED: 'Delivered',
-  CANCELLED: 'Cancelled',
-  RETURNED: 'Returned',
-}
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = t.shop.order.status
 
 // What delivery costs for a subtotal
 export const deliveryFeeFor = (subtotal: number, info: ShopInfo) => (subtotal >= info.freeDeliveryFrom ? 0 : info.deliveryFee)

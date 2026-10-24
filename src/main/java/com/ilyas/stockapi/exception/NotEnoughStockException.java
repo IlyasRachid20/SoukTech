@@ -6,7 +6,7 @@ public class NotEnoughStockException extends ConflictException {
     private final String productName;
 
     public NotEnoughStockException(String productName, int available, int requested) {
-        super("Not enough stock for product '" + productName + "': " + available + " available, " + requested + " requested");
+        super("error.stock.notEnough", productName, available, requested);
         this.productName = productName;
     }
 

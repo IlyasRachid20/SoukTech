@@ -59,8 +59,7 @@ public class CustomerService {
         Customer customer = findOrThrow(id);
         long sales = saleRepository.countByCustomerId(id);
         if (sales > 0) {
-            throw new ConflictException("Customer '" + customer.getName()
-                    + "' cannot be deleted: they have " + sales + " sale(s)");
+            throw new ConflictException("error.customer.hasSales", customer.getName(), sales);
         }
         customerRepository.delete(customer);
     }
@@ -76,6 +75,6 @@ public class CustomerService {
     }
 
     private static ConflictException emailAlreadyUsed(String email) {
-        return new ConflictException("Email " + email + " is already used by another customer");
+        return new ConflictException("error.customer.emailTaken", email);
     }
 }

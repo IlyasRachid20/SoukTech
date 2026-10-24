@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.shop;
 
+import com.ilyas.stockapi.i18n.Texts;
 import com.ilyas.stockapi.service.OrderManagementService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,15 +21,19 @@ public class UnconfirmedOrderCanceller {
     private final OrderManagementService orders;
     private final ShopProperties properties;
 
-    public UnconfirmedOrderCanceller(OrderManagementService orders, ShopProperties properties) {
+    private final Texts texts;
+
+    public UnconfirmedOrderCanceller(OrderManagementService orders, ShopProperties properties, Texts texts) {
         this.orders = orders;
         this.properties = properties;
+        this.texts = texts;
     }
 
     @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT5M")
     public void cancelStaleOrders() {
         int cancelled = orders.cancelUnconfirmed(Instant.now().minus(properties.cancelUnconfirmedAfter()),
-                "Not confirmed within " + properties.cancelUnconfirmedAfter().toHours() + " hours");
+                // The order's history, in the shop's language
+                texts.forShop("order.note.notConfirmed", properties.cancelUnconfirmedAfter().toHours()));
         if (cancelled > 0) {
             log.info("Cancelled {} online order(s) nobody confirmed in time", cancelled);
         }
