@@ -140,6 +140,7 @@ public class SaleService {
         SaleItem item = new SaleItem();
         item.setQuantity(quantity);
         item.setUnitPrice(unitPrice != null ? unitPrice : product.getPrice());
+        item.setUnitCost(product.getPurchasePrice());
         item.setSale(sale);
         item.setProduct(product);
         sale.getItems().add(item);

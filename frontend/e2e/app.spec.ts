@@ -122,6 +122,7 @@ test('a cashier sees no revenue and cannot open user management', async ({ page 
   await expect(page.getByText('Stock bas', { exact: true })).toBeVisible()
   // Revenue figures and the CSV export are for admins only
   await expect(page.getByText('Vente moyenne', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Bénéfice', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Exporter en CSV' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Utilisateurs' })).toHaveCount(0)
 
@@ -132,6 +133,7 @@ test('a cashier sees no revenue and cannot open user management', async ({ page 
 test('an admin sees the reports and restocks a product', async ({ page }) => {
   await logIn(page, admin)
   await expect(page.getByText('Vente moyenne', { exact: true })).toBeVisible()
+  await expect(page.getByText('Bénéfice', { exact: true })).toBeVisible()
   await expect(page.getByText("Chiffre d'affaires par jour")).toBeVisible()
   await expect(page.getByRole('button', { name: 'Exporter en CSV' })).toBeVisible()
 

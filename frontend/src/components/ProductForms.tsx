@@ -26,6 +26,7 @@ export function ProductFormModal({ opened, onClose, product }: ModalProps & { pr
       description: product?.description ?? '',
       published: product?.published ?? true,
       price: product?.price ?? ('' as number | string),
+      purchasePrice: product?.purchasePrice ?? ('' as number | string),
       quantity: 0 as number | string,
       minQuantity: product?.minQuantity ?? (0 as number | string),
     },
@@ -40,6 +41,7 @@ export function ProductFormModal({ opened, onClose, product }: ModalProps & { pr
       const body = {
         name: values.name,
         price: Number(values.price),
+        purchasePrice: values.purchasePrice === '' ? null : Number(values.purchasePrice),
         minQuantity: Number(values.minQuantity) || 0,
         categoryId: values.categoryId ? Number(values.categoryId) : null,
         description: values.description.trim() || null,
@@ -72,6 +74,8 @@ export function ProductFormModal({ opened, onClose, product }: ModalProps & { pr
           <Textarea label={t.products.form.description} placeholder={t.products.form.descriptionPlaceholder}
             rows={3} maxLength={2000} {...form.getInputProps('description')} />
           <NumberInput label={t.products.form.price} min={0} decimalScale={2} fixedDecimalScale {...form.getInputProps('price')} />
+          <NumberInput label={t.products.form.purchasePrice} description={t.products.form.purchasePriceHint} min={0} decimalScale={2} fixedDecimalScale
+            {...form.getInputProps('purchasePrice')} />
           {!product && <NumberInput label={t.products.form.initialStock} min={0} allowDecimal={false} {...form.getInputProps('quantity')} />}
           <NumberInput label={t.products.form.minimum} min={0} allowDecimal={false} {...form.getInputProps('minQuantity')} />
           <Switch label={t.products.form.published} description={t.products.form.publishedHint}

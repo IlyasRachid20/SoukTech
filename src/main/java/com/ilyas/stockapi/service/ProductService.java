@@ -16,6 +16,7 @@ import com.ilyas.stockapi.repository.ProductRepository;
 import com.ilyas.stockapi.repository.SaleItemRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,19 +45,27 @@ public class ProductService {
         this.pictures = pictures;
     }
 
+    // The purchase price is the shop's secret: only admins get it (the demo loader and other code
+    // running without a logged-in user don't)
+    private ProductResponse view(Product product) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean admin = auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return ProductResponse.from(product, admin);
+    }
+
     // search (part of the name) and categoryId are both optional
     public Page<ProductResponse> find(String search, Long categoryId, Pageable pageable) {
         return productRepository.findAll(ProductRepository.matching(search, categoryId), pageable)
-                .map(ProductResponse::from);
+                .map(this::view);
     }
 
     // Products at or below their minimum level, emptiest first
     public Page<ProductResponse> findLowStock(Pageable pageable) {
-        return productRepository.findLowStock(pageable).map(ProductResponse::from);
+        return productRepository.findLowStock(pageable).map(this::view);
     }
 
     public ProductResponse get(Long id) {
-        return ProductResponse.from(productRepository.findById(id).orElseThrow(NotFoundException::new));
+        return view(productRepository.findById(id).orElseThrow(NotFoundException::new));
     }
 
     @Transactional
@@ -65,6 +74,7 @@ public class ProductService {
         product.setName(request.name());
         product.setDescription(request.description());
         product.setPrice(request.price());
+        product.setPurchasePrice(request.purchasePrice());
         product.setQuantity(request.quantity() != null ? request.quantity() : 0);
         product.setMinQuantity(request.minQuantity() != null ? request.minQuantity() : 0);
         product.setCategory(categoryOf(request.categoryId()));
@@ -73,7 +83,7 @@ public class ProductService {
         if (product.getQuantity() > 0) {
             stockMovements.record(product, MovementType.INITIAL, product.getQuantity(), null, null);
         }
-        return ProductResponse.from(product);
+        return view(product);
     }
 
     // quantity is optional: leave it out to change only name, price and category
@@ -86,6 +96,7 @@ public class ProductService {
         product.setName(request.name());
         product.setDescription(request.description());
         product.setPrice(request.price());
+        product.setPurchasePrice(request.purchasePrice());
         product.setCategory(categoryOf(request.categoryId()));
         if (request.published() != null) {
             product.setPublished(request.published());
@@ -101,7 +112,7 @@ public class ProductService {
             product.setQuantity(request.quantity());
             stockMovements.record(product, MovementType.ADJUSTMENT, change, "Quantity set by product update", null);
         }
-        return ProductResponse.from(product);
+        return view(product);
     }
 
     // Every price change of the product, newest first
@@ -118,7 +129,7 @@ public class ProductService {
         Product product = productRepository.findByIdForUpdate(id).orElseThrow(NotFoundException::new);
         product.setQuantity(product.getQuantity() + request.quantity());
         stockMovements.record(product, MovementType.RESTOCK, request.quantity(), request.reason(), null);
-        return ProductResponse.from(product);
+        return view(product);
     }
 
     // Correction after a count, damage or loss; stock can't go below 0
@@ -131,7 +142,7 @@ public class ProductService {
         }
         product.setQuantity(newQuantity);
         stockMovements.record(product, MovementType.ADJUSTMENT, request.quantityChange(), request.reason(), null);
-        return ProductResponse.from(product);
+        return view(product);
     }
 
     @Transactional

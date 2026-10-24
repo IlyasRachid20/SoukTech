@@ -25,7 +25,14 @@ public class SaleItem {
     @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
+    // The product's purchase price when it was sold (null if unknown), so past profits never change
+    @Column(name = "unit_cost", precision = 10, scale = 2)
+    private BigDecimal unitCost;
+
     // Getters and setters
+    public BigDecimal getUnitCost() { return unitCost; }
+    public void setUnitCost(BigDecimal unitCost) { this.unitCost = unitCost; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

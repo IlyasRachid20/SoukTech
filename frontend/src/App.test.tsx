@@ -12,7 +12,7 @@ const shopApi = (roles: string[]) => ({
     content: [{ id: 8, name: 'Phone Case', price: 129, quantity: 0, minQuantity: 5, lowStock: true }],
     page: { size: 10, number: 0, totalElements: 1, totalPages: 1 },
   }] as [number, unknown],
-  'GET /api/reports/summary': [200, { from: '2026-09-01', to: '2026-09-30', salesCount: 4, itemsSold: 12, revenue: 26063.1, averageSale: 6515.78, onlineSalesCount: 1, onlineRevenue: 499 }] as [number, unknown],
+  'GET /api/reports/summary': [200, { from: '2026-09-01', to: '2026-09-30', salesCount: 4, itemsSold: 12, revenue: 26063.1, averageSale: 6515.78, onlineSalesCount: 1, onlineRevenue: 499, profit: 5200.5, revenueWithoutCost: 0 }] as [number, unknown],
   'GET /api/reports/sales-by-day': [200, [{ date: '2026-09-30', salesCount: 4, itemsSold: 12, revenue: 26063.1 }]] as [number, unknown],
   'GET /api/reports/top-products': [200, [{ productId: 6, name: 'USB-C Cable 1m', quantitySold: 4, revenue: 199.6 }]] as [number, unknown],
   'GET /api/reports/sales-by-category': [200, [
@@ -71,6 +71,8 @@ describe('app', () => {
     expect(screen.getByRole('progressbar', { name: "Sans catégorie : 4 % du chiffre d'affaires" })).toBeInTheDocument()
     expect(screen.getByText(/En ligne : 499,00\sDH \(1 commande livrée\)/)).toBeInTheDocument()
     expect(screen.getByText('Administrateur')).toBeInTheDocument()
+    expect(screen.getByText('Bénéfice')).toBeInTheDocument()
+    expect(screen.getByText(/^5\s200,50\sDH$/)).toBeInTheDocument()
     // After login, every call carries the token
     expect(calls.filter((c) => c.url.startsWith('/api/reports')).every((c) => c.auth === 'Bearer token-123')).toBe(true)
   })
