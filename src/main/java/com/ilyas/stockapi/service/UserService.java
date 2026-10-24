@@ -4,7 +4,7 @@ import com.ilyas.stockapi.dto.ChangePasswordRequest;
 import com.ilyas.stockapi.dto.UserRequest;
 import com.ilyas.stockapi.dto.UserResponse;
 import com.ilyas.stockapi.entity.AppUser;
-import com.ilyas.stockapi.exception.BadRequestException;
+import com.ilyas.stockapi.exception.InvalidFieldException;
 import com.ilyas.stockapi.exception.ConflictException;
 import com.ilyas.stockapi.exception.NotFoundException;
 import com.ilyas.stockapi.repository.AppUserRepository;
@@ -33,7 +33,7 @@ public class UserService {
     @Transactional
     public UserResponse create(UserRequest request) {
         if (userRepository.existsByUsername(request.username())) {
-            throw new ConflictException("Username " + request.username() + " is already taken");
+            throw new ConflictException("error.user.usernameTaken", request.username());
         }
         AppUser user = new AppUser();
         user.setUsername(request.username());
@@ -47,10 +47,10 @@ public class UserService {
     public void changeOwnPassword(String username, ChangePasswordRequest request) {
         AppUser user = userRepository.findByUsername(username).orElseThrow(NotFoundException::new);
         if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
-            throw new BadRequestException("The current password is incorrect");
+            throw new InvalidFieldException("currentPassword", "error.user.currentPasswordIncorrect");
         }
         if (request.newPassword().equals(request.currentPassword())) {
-            throw new BadRequestException("The new password must be different from the current one");
+            throw new InvalidFieldException("newPassword", "error.user.newPasswordSame");
         }
         setPassword(user, request.newPassword());
     }
@@ -61,7 +61,7 @@ public class UserService {
     public void resetPassword(Long id, String newPassword, String currentUsername) {
         AppUser user = userRepository.findById(id).orElseThrow(NotFoundException::new);
         if (user.getUsername().equals(currentUsername)) {
-            throw new ConflictException("Use 'change my password' for your own account");
+            throw new ConflictException("error.user.resetOwnPassword");
         }
         setPassword(user, newPassword);
     }
@@ -76,7 +76,7 @@ public class UserService {
     public void delete(Long id, String currentUsername) {
         AppUser user = userRepository.findById(id).orElseThrow(NotFoundException::new);
         if (user.getUsername().equals(currentUsername)) {
-            throw new ConflictException("You cannot delete your own account");
+            throw new ConflictException("error.user.deleteOwnAccount");
         }
         userRepository.delete(user);
     }

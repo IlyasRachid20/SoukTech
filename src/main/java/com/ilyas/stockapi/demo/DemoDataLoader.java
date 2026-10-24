@@ -31,6 +31,7 @@ import com.ilyas.stockapi.service.SaleService;
 import com.ilyas.stockapi.service.UserService;
 import com.ilyas.stockapi.shop.OrderDtos.OrderRequest;
 import com.ilyas.stockapi.shop.OrderService;
+import com.ilyas.stockapi.shop.Slugs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -57,13 +58,13 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Fills an empty database with a small phone shop and 30 days of activity, so the public demo
+ * Fills an empty database with a small phone shop and 30 days of activity, in French like the
+ * interface, so the public demo
  * shows real charts, best sellers, low-stock alerts and stock history right away.
  * Only active with app.demo.enabled=true (APP_DEMO_DATA). Everything goes through the normal
  * services (stock checks, history), then dates are moved back so the month looks lived-in.
@@ -88,8 +89,8 @@ public class DemoDataLoader implements ApplicationRunner {
             new String[] {"Imane Alaoui", "0611223344", "Rabat", "14 avenue Mohammed V"},
             new String[] {"Hamza Bennani", "0622334455", "Casablanca", "27 rue Ibn Battouta, Maarif"},
             new String[] {"Nadia Chraibi", "0633445566", "Marrakech", "8 derb Lalla Azzouna"},
-            new String[] {"Karim El Fassi", "0644556677", "Fes", "3 rue Talaa Kebira"},
-            new String[] {"Yasmine Tahiri", "0655667788", "Tangier", "51 boulevard Pasteur"},
+            new String[] {"Karim El Fassi", "0644556677", "Fès", "3 rue Talaa Kebira"},
+            new String[] {"Yasmine Tahiri", "0655667788", "Tanger", "51 boulevard Pasteur"},
             new String[] {"Mehdi Sqalli", "0666778899", "Agadir", "19 avenue Hassan II"});
 
     // age: how many days ago it was placed (0 = today)
@@ -153,9 +154,9 @@ public class DemoDataLoader implements ApplicationRunner {
         Instant firstDay = LocalDate.now(ZoneOffset.UTC).minusDays(DAYS - 1).atStartOfDay(ZoneOffset.UTC).toInstant();
         Random random = new Random(42);
 
-        long phones = category("Phones");
+        long phones = category("Téléphones");
         long audio = category("Audio");
-        long chargers = category("Chargers & cables");
+        long chargers = category("Chargeurs et câbles");
         long protection = category("Protection");
 
         // name, price, initial stock, minimum level, category, description: phones first, then accessories.
@@ -163,21 +164,21 @@ public class DemoDataLoader implements ApplicationRunner {
         // Each product gets its picture from demo/pictures (drawn for the demo, see frontend/scripts).
         List<Long> products = List.of(
                 product("Galaxy S26", "9999.00", 30, 5, phones,
-                        "6.2-inch AMOLED screen, 256 GB of storage and a triple camera. Two-year warranty."),
+                        "Écran AMOLED de 6,2 pouces, 256 Go de stockage et triple appareil photo. Garantie deux ans."),
                 product("iPhone 17", "12900.00", 16, 5, phones,
-                        "6.1-inch screen, 128 GB of storage and a battery that lasts all day. Two-year warranty."),
+                        "Écran de 6,1 pouces, 128 Go de stockage et une batterie qui tient toute la journée. Garantie deux ans."),
                 product("Redmi Note 15", "2899.00", 45, 8, phones,
-                        "Large 6.7-inch screen, 128 GB of storage and fast charging, at a friendly price."),
+                        "Grand écran de 6,7 pouces, 128 Go de stockage et charge rapide, à petit prix."),
                 product("AirPods Pro 3", "2590.00", 18, 6, audio,
-                        "Wireless earbuds with noise cancellation and a USB-C charging case."),
-                product("USB-C Charger 45W", "199.00", 90, 15, chargers,
-                        "Fast wall charger for phones and tablets, with one USB-C port."),
-                product("USB-C Cable 1m", "49.90", 60, 20, chargers,
-                        "Braided USB-C to USB-C cable, one metre long, for charging and data."),
-                product("Screen Protector", "79.00", 55, 15, protection,
-                        "Tempered glass that protects the screen from scratches and small drops."),
-                product("Phone Case", "149.00", 35, 10, protection,
-                        "Slim shock-absorbing case with raised edges around the camera."));
+                        "Écouteurs sans fil à réduction de bruit, avec boîtier de charge USB-C."),
+                product("Chargeur USB-C 45 W", "199.00", 90, 15, chargers,
+                        "Chargeur secteur rapide pour téléphones et tablettes, avec un port USB-C."),
+                product("Câble USB-C 1 m", "49.90", 60, 20, chargers,
+                        "Câble tressé USB-C vers USB-C d'un mètre, pour la charge et les données."),
+                product("Protection d'écran", "79.00", 55, 15, protection,
+                        "Verre trempé qui protège l'écran des rayures et des petites chutes."),
+                product("Coque de téléphone", "149.00", 35, 10, protection,
+                        "Coque fine qui amortit les chocs, avec des bords relevés autour de l'appareil photo."));
         // The initial stock arrived the day before the first sale
         movementRepository.findAll().forEach(m -> {
             m.setCreatedAt(firstDay.minus(Duration.ofHours(14)));
@@ -207,13 +208,13 @@ public class DemoDataLoader implements ApplicationRunner {
                 changePrice(products.get(0), "Galaxy S26", "9500.00", phones, morning);
             }
             if (day == 25) {
-                changePrice(products.get(7), "Phone Case", "129.00", protection, morning);
+                changePrice(products.get(7), "Coque de téléphone", "129.00", protection, morning);
             }
             if (day == 12) {
-                backdate(productService.restock(products.get(5), new RestockRequest(80, "Delivery #1042")).id(), morning);
+                backdate(productService.restock(products.get(5), new RestockRequest(80, "Livraison n° 1042")).id(), morning);
             }
             if (day == 20) {
-                backdate(productService.adjust(products.get(6), new AdjustmentRequest(-3, "Broken during delivery")).id(), morning);
+                backdate(productService.adjust(products.get(6), new AdjustmentRequest(-3, "Cassé pendant la livraison")).id(), morning);
             }
             // Opening hours 9:00-19:00, in time order so sale numbers follow the clock,
             // and never later than now (today's sales must not be in the future)
@@ -253,9 +254,8 @@ public class DemoDataLoader implements ApplicationRunner {
     private long product(String name, String price, int quantity, int minQuantity, long categoryId, String description) {
         long id = productService.create(
                 new ProductRequest(name, new BigDecimal(price), quantity, minQuantity, categoryId, description, true)).id();
-        // "USB-C Cable 1m" -> demo/pictures/usb-c-cable-1m.jpg
-        ClassPathResource picture = new ClassPathResource(
-                "demo/pictures/" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-") + ".jpg");
+        // "Câble USB-C 1 m" -> demo/pictures/cable-usb-c-1-m.jpg
+        ClassPathResource picture = new ClassPathResource("demo/pictures/" + Slugs.of(name) + ".jpg");
         if (picture.exists()) {
             try (InputStream content = picture.getInputStream()) {
                 pictureService.add(id, content, picture.contentLength());
@@ -364,9 +364,9 @@ public class DemoDataLoader implements ApplicationRunner {
             if (age < 1) {
                 continue;
             }
-            step(order, SaleStatus.CONFIRMED, "Confirmed by phone", placed.plus(Duration.ofHours(14)));
+            step(order, SaleStatus.CONFIRMED, "Confirmée par téléphone", placed.plus(Duration.ofHours(14)));
             if (index == 3) {
-                step(order, SaleStatus.CANCELLED, "Customer changed their mind", placed.plus(Duration.ofHours(15)));
+                step(order, SaleStatus.CANCELLED, "Le client a changé d'avis", placed.plus(Duration.ofHours(15)));
                 continue;
             }
             if (age < 3) {
@@ -377,9 +377,9 @@ public class DemoDataLoader implements ApplicationRunner {
                 continue;
             }
             if (index == 1) {
-                step(order, SaleStatus.RETURNED, "Refused at the door", placed.plus(Duration.ofHours(44)));
+                step(order, SaleStatus.RETURNED, "Refusée à la livraison", placed.plus(Duration.ofHours(44)));
             } else {
-                step(order, SaleStatus.DELIVERED, "Cash collected", placed.plus(Duration.ofHours(44)));
+                step(order, SaleStatus.DELIVERED, "Argent encaissé", placed.plus(Duration.ofHours(44)));
             }
         }
     }

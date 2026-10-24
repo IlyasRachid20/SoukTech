@@ -16,7 +16,7 @@ public record AdjustmentRequest(
         @NotNull @Min(-1_000_000) @Max(1_000_000) Integer quantityChange,
         @NotBlank @Size(max = 255) String reason) {
 
-    @AssertTrue(message = "must not be 0")
+    @AssertTrue(message = "{validation.notZero}")
     public boolean isQuantityChangeNotZero() {
         return quantityChange == null || quantityChange != 0;
     }

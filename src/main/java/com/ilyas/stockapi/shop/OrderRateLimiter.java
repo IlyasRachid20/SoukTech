@@ -35,7 +35,7 @@ public class OrderRateLimiter {
                 times.pollFirst();
             }
             if (times.size() >= maxPerHour) {
-                throw new TooManyRequestsException("Too many orders from your connection: please try again later or contact us");
+                throw new TooManyRequestsException("error.order.tooManyFromConnection");
             }
             times.addLast(now);
         }

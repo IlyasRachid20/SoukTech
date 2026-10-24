@@ -1,6 +1,7 @@
 import { Anchor, Box, Button, Card, SimpleGrid, Stack, Text } from '@mantine/core'
 import { IconShoppingCartPlus } from '@tabler/icons-react'
 import { Link } from 'react-router'
+import { t } from '../i18n'
 import { useCart } from './cart/useCart'
 import { AvailabilityText, ProductPicture, ReductionBadge, StorePrice } from './ProductBits'
 import { productPath, type ShopProduct } from './types'
@@ -29,8 +30,8 @@ export function ProductCard({ product }: { product: ShopProduct }) {
       </Stack>
       <Button mt="md" fullWidth variant={soldOut ? 'default' : 'filled'} disabled={soldOut}
         leftSection={<IconShoppingCartPlus size={18} />} onClick={() => cart.add(product)}
-        aria-label={soldOut ? `${product.name} is out of stock` : `Add ${product.name} to the cart`}>
-        {soldOut ? 'Out of stock' : 'Add to cart'}
+        aria-label={soldOut ? t.shop.product.soldOutNamed(product.name) : t.shop.product.addNamed(product.name)}>
+        {soldOut ? t.shop.product.outOfStock : t.shop.product.addToCart}
       </Button>
     </Card>
   )

@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.service;
 
+import com.ilyas.stockapi.i18n.Texts;
 import com.ilyas.stockapi.dto.report.CategorySales;
 import com.ilyas.stockapi.dto.report.DailySales;
 import com.ilyas.stockapi.dto.report.SalesSummary;
@@ -40,15 +41,17 @@ import java.util.stream.Collectors;
 public class ReportService {
 
     private static final int MAX_DAYS = 366;
-    private static final String UNCATEGORIZED = "Uncategorized";
     private static final DateTimeFormatter CSV_DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final SaleItemRepository saleItemRepository;
     private final ZoneId zone;
 
-    public ReportService(SaleItemRepository saleItemRepository, @Value("${app.time-zone:UTC}") String zone) {
+    private final Texts texts;
+
+    public ReportService(SaleItemRepository saleItemRepository, @Value("${app.time-zone:UTC}") String zone, Texts texts) {
         this.saleItemRepository = saleItemRepository;
         this.zone = ZoneId.of(zone);
+        this.texts = texts;
     }
 
     public SalesSummary summary(LocalDate from, LocalDate to) {
@@ -78,7 +81,7 @@ public class ReportService {
 
     public List<TopProduct> topProducts(LocalDate from, LocalDate to, int limit) {
         if (limit < 1 || limit > 50) {
-            throw new BadRequestException("limit must be between 1 and 50");
+            throw new BadRequestException("error.report.limit");
         }
         Map<Long, List<SaleLine>> byProduct = lines(range(from, to)).stream()
                 .collect(Collectors.groupingBy(SaleLine::productId, LinkedHashMap::new, Collectors.toList()));
@@ -100,7 +103,7 @@ public class ReportService {
         }
         return byCategory.entrySet().stream()
                 .map(entry -> new CategorySales(entry.getKey(),
-                        entry.getKey() == null ? UNCATEGORIZED : entry.getValue().get(0).categoryName(),
+                        entry.getKey() == null ? texts.forRequest("report.uncategorized") : entry.getValue().get(0).categoryName(),
                         itemsSold(entry.getValue()), total(entry.getValue())))
                 .sorted(Comparator.comparing(CategorySales::revenue, Comparator.reverseOrder())
                         .thenComparing(CategorySales::name))
@@ -130,10 +133,10 @@ public class ReportService {
         LocalDate end = (to != null) ? to : LocalDate.now(zone);
         LocalDate start = (from != null) ? from : end.minusDays(29);
         if (start.isAfter(end)) {
-            throw new BadRequestException("from must be on or before to");
+            throw new BadRequestException("error.report.fromAfterTo");
         }
         if (ChronoUnit.DAYS.between(start, end) + 1 > MAX_DAYS) {
-            throw new BadRequestException("The range can't be longer than " + MAX_DAYS + " days");
+            throw new BadRequestException("error.report.tooLong", MAX_DAYS);
         }
         return new DateRange(start, end);
     }

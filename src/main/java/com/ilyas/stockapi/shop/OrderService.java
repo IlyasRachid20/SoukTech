@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.shop;
 
+import com.ilyas.stockapi.i18n.Texts;
 import com.ilyas.stockapi.dto.SaleRequest;
 import com.ilyas.stockapi.entity.Customer;
 import com.ilyas.stockapi.entity.Delivery;
@@ -51,7 +52,7 @@ public class OrderService {
 
     public OrderService(SaleRepository saleRepository, SaleService saleService, CustomerRepository customerRepository,
                         ProductRepository productRepository, OrderStatusService statuses, OrderRateLimiter rateLimiter,
-                        ShopProperties properties) {
+                        ShopProperties properties, Texts texts) {
         this.saleRepository = saleRepository;
         this.saleService = saleService;
         this.customerRepository = customerRepository;
@@ -59,7 +60,10 @@ public class OrderService {
         this.statuses = statuses;
         this.rateLimiter = rateLimiter;
         this.properties = properties;
+        this.texts = texts;
     }
+
+    private final Texts texts;
 
     // clientAddress: the visitor's IP, for the limit of orders per hour
     @Transactional
@@ -67,8 +71,7 @@ public class OrderService {
         rateLimiter.check(clientAddress);
         long waiting = saleRepository.countByDeliveryPhoneAndStatusIn(request.phone(), List.of(SaleStatus.NEW));
         if (waiting >= properties.maxOpenOrdersPerPhone()) {
-            throw new TooManyRequestsException("You already have " + waiting
-                    + " orders waiting for our call: we'll contact you soon to confirm them");
+            throw new TooManyRequestsException("error.order.tooManyWaiting", waiting);
         }
         return create(request);
     }
@@ -82,12 +85,12 @@ public class OrderService {
         request.items().forEach(line -> quantities.merge(line.productId(), line.quantity(), Integer::sum));
         for (Map.Entry<Long, Integer> line : quantities.entrySet()) {
             Product product = productRepository.findById(line.getKey())
-                    .orElseThrow(() -> new BadRequestException("Product " + line.getKey() + " does not exist"));
+                    .orElseThrow(() -> new BadRequestException("error.product.unknown", String.valueOf(line.getKey())));
             if (!product.isPublished()) {
-                throw new BadRequestException(product.getName() + " is not sold online any more: remove it from your cart");
+                throw new BadRequestException("error.order.notOnline", product.getName());
             }
             if (line.getValue() > ShopDtos.MAX_PER_ORDER) {
-                throw new BadRequestException("At most " + ShopDtos.MAX_PER_ORDER + " of " + product.getName() + " per order");
+                throw new BadRequestException("error.order.tooManyOfProduct", ShopDtos.MAX_PER_ORDER, product.getName());
             }
         }
 
@@ -104,11 +107,10 @@ public class OrderService {
                     .toList());
         } catch (NotEnoughStockException e) {
             // Without the exact stock, which the shop doesn't show
-            throw new ConflictException("Not enough stock for " + e.getProductName()
-                    + ": lower the quantity or remove it from your cart");
+            throw new ConflictException("error.order.notEnoughStock", e.getProductName());
         }
         sale.setDeliveryFee(properties.deliveryFeeFor(sale.getTotal()));
-        statuses.record(sale, SaleStatus.NEW, "Ordered online");
+        statuses.record(sale, SaleStatus.NEW, texts.forShop("order.note.placedOnline"));
         return OrderView.from(sale, statuses.historyOf(sale.getId()));
     }
 
@@ -117,7 +119,7 @@ public class OrderService {
         return saleRepository.findByOrderNumber(request.orderNumber())
                 .filter(sale -> sale.getChannel() == SaleChannel.ONLINE && sale.getDelivery().getPhone().equals(request.phone()))
                 .map(sale -> OrderView.from(sale, statuses.historyOf(sale.getId())))
-                .orElseThrow(() -> new NotFoundException("No order " + request.orderNumber() + " with this phone number"));
+                .orElseThrow(() -> new NotFoundException("error.order.notFound", request.orderNumber()));
     }
 
     // A returning customer is found by phone; otherwise the order creates them

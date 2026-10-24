@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.service;
 
+import com.ilyas.stockapi.i18n.Texts;
 import com.ilyas.stockapi.dto.SaleItemRequest;
 import com.ilyas.stockapi.dto.SaleItemResponse;
 import com.ilyas.stockapi.dto.SaleRequest;
@@ -43,13 +44,16 @@ public class SaleService {
 
     public SaleService(SaleRepository saleRepository, SaleItemRepository saleItemRepository,
                        CustomerRepository customerRepository, ProductRepository productRepository,
-                       StockMovementService stockMovements) {
+                       StockMovementService stockMovements, Texts texts) {
         this.saleRepository = saleRepository;
         this.saleItemRepository = saleItemRepository;
         this.customerRepository = customerRepository;
         this.productRepository = productRepository;
         this.stockMovements = stockMovements;
+        this.texts = texts;
     }
+
+    private final Texts texts;
 
     public Page<SaleResponse> findSales(Long customerId, Pageable pageable) {
         var page = (customerId == null)
@@ -76,7 +80,7 @@ public class SaleService {
     @Transactional
     public SaleResponse createSale(SaleRequest request) {
         Customer customer = customerRepository.findById(request.customerId())
-                .orElseThrow(() -> new BadRequestException("Customer " + request.customerId() + " does not exist"));
+                .orElseThrow(() -> new BadRequestException("error.customer.unknown", String.valueOf(request.customerId())));
         Sale sale = new Sale();
         sale.setCustomer(customer);
         saleRepository.save(sale);
@@ -100,7 +104,7 @@ public class SaleService {
     public void deleteSale(Long saleId) {
         Sale sale = saleRepository.findById(saleId).orElseThrow(NotFoundException::new);
         if (sale.getChannel() == SaleChannel.ONLINE) {
-            throw new ConflictException("Online order " + sale.getOrderNumber() + " can't be deleted: cancel it instead");
+            throw new ConflictException("error.sale.onlineOrder", sale.getOrderNumber());
         }
         for (SaleItem item : saleItemRepository.findBySaleId(saleId)) {
             returnToStock(item);
@@ -112,7 +116,7 @@ public class SaleService {
     @Transactional
     public SaleItemResponse addItem(SaleItemRequest request) {
         Sale sale = saleRepository.findById(request.saleId())
-                .orElseThrow(() -> new BadRequestException("Sale " + request.saleId() + " does not exist"));
+                .orElseThrow(() -> new BadRequestException("error.sale.unknown", String.valueOf(request.saleId())));
         return SaleItemResponse.from(sell(sale, request.productId(), request.quantity(), request.unitPrice()));
     }
 
@@ -121,7 +125,7 @@ public class SaleService {
     private SaleItem sell(Sale sale, Long productId, int quantity, BigDecimal unitPrice) {
         // Lock the product row so two sales at the same time can't both take the last units
         Product product = productRepository.findByIdForUpdate(productId)
-                .orElseThrow(() -> new BadRequestException("Product " + productId + " does not exist"));
+                .orElseThrow(() -> new BadRequestException("error.product.unknown", String.valueOf(productId)));
 
         if (product.getQuantity() < quantity) {
             throw new NotEnoughStockException(product.getName(), product.getQuantity(), quantity);
@@ -135,7 +139,7 @@ public class SaleService {
         item.setProduct(product);
         sale.getItems().add(item);
         saleItemRepository.save(item);
-        stockMovements.record(product, MovementType.SALE, -quantity, "Sale " + sale.getId(), item.getId());
+        stockMovements.record(product, MovementType.SALE, -quantity, texts.forShop("stock.reason.sale", String.valueOf(sale.getId())), item.getId());
         return item;
     }
 
@@ -156,7 +160,7 @@ public class SaleService {
     }
 
     private void returnToStock(SaleItem item) {
-        returnToStock(item, "Sale " + item.getSale().getId() + " item deleted");
+        returnToStock(item, texts.forShop("stock.reason.saleItemDeleted", String.valueOf(item.getSale().getId())));
     }
 
     private void returnToStock(SaleItem item, String reason) {

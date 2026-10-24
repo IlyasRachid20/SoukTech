@@ -8,6 +8,8 @@ import type { Page, Sale } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { QueryState } from '../components/QueryState'
+import { t } from '../i18n'
+import { paths } from '../paths'
 import { formatDateTime, formatMoney } from '../utils/format'
 import { notifyError, notifySuccess } from '../utils/notify'
 import { ORDER_STATUS } from '../utils/orderStatus'
@@ -30,7 +32,7 @@ export function SalesPage() {
   const cancel = useMutation({
     mutationFn: (sale: Sale) => api(`/api/sales/${sale.id}`, { method: 'DELETE' }),
     onSuccess: (_, sale) => {
-      notifySuccess(`Sale #${sale.id} cancelled, its items are back in stock`)
+      notifySuccess(t.sales.cancelled(sale.id))
       setConfirmCancel(false)
       setSelected(null)
       refresh()
@@ -41,8 +43,8 @@ export function SalesPage() {
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={2}>Sales</Title>
-        <Button component={Link} to="/admin/sales/new" leftSection={<IconPlus size={16} />}>New sale</Button>
+        <Title order={2}>{t.sales.title}</Title>
+        <Button component={Link} to={paths.admin.till} leftSection={<IconPlus size={16} />}>{t.sales.newSale}</Button>
       </Group>
 
       <QueryState isPending={sales.isPending} error={sales.error}>
@@ -51,12 +53,12 @@ export function SalesPage() {
             <Table striped highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>#</Table.Th>
-                  <Table.Th>Date</Table.Th>
-                  <Table.Th>Customer</Table.Th>
-                  <Table.Th ta="right">Items</Table.Th>
-                  <Table.Th ta="right">Total</Table.Th>
-                  <Table.Th>Where</Table.Th>
+                  <Table.Th>{t.sales.number}</Table.Th>
+                  <Table.Th>{t.common.date}</Table.Th>
+                  <Table.Th>{t.common.customer}</Table.Th>
+                  <Table.Th ta="right">{t.sales.items}</Table.Th>
+                  <Table.Th ta="right">{t.common.total}</Table.Th>
+                  <Table.Th>{t.sales.where}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -72,13 +74,13 @@ export function SalesPage() {
                 ))}
               </Table.Tbody>
             </Table>
-            {sales.data.content.length === 0 && <Text c="dimmed">No sales yet</Text>}
+            {sales.data.content.length === 0 && <Text c="dimmed">{t.sales.none}</Text>}
             {sales.data.page.totalPages > 1 && <Pagination total={sales.data.page.totalPages} value={page} onChange={setPage} />}
           </>
         )}
       </QueryState>
 
-      <Drawer opened={selected !== null} onClose={() => setSelected(null)} position="right" title={selected ? `Sale #${selected.id}` : ''}>
+      <Drawer opened={selected !== null} onClose={() => setSelected(null)} position="right" title={selected ? t.sales.sale(selected.id) : ''}>
         {selected && (
           <Stack>
             <Text size="sm" c="dimmed">{formatDateTime(selected.saleDate)} · {selected.customer.name}</Text>
@@ -92,21 +94,21 @@ export function SalesPage() {
                 ))}
               </Table.Tbody>
             </Table>
-            <Text fw={700} ta="right">Total {formatMoney(selected.total)}</Text>
+            <Text fw={700} ta="right">{t.sales.totalLine(formatMoney(selected.total))}</Text>
             {selected.channel === 'ONLINE' && (
-              <Text size="sm" c="dimmed">Online order {selected.orderNumber}: it's handled on the Online orders page.</Text>
+              <Text size="sm" c="dimmed">{t.sales.onlineNote(selected.orderNumber ?? '')}</Text>
             )}
             {isAdmin && selected.channel === 'STORE' && (
-              <Button color="red" variant="light" onClick={() => setConfirmCancel(true)}>Cancel this sale</Button>
+              <Button color="red" variant="light" onClick={() => setConfirmCancel(true)}>{t.sales.cancelSale}</Button>
             )}
           </Stack>
         )}
       </Drawer>
 
       {selected && confirmCancel && (
-        <ConfirmModal opened onClose={() => setConfirmCancel(false)} title={`Cancel sale #${selected.id}`}
-          confirmLabel="Cancel sale" loading={cancel.isPending} onConfirm={() => cancel.mutate(selected)}>
-          The sale is deleted and its {selected.items.length} line(s) go back into stock. This is recorded in the stock history.
+        <ConfirmModal opened onClose={() => setConfirmCancel(false)} title={t.sales.cancelTitle(selected.id)}
+          confirmLabel={t.sales.cancelConfirm} loading={cancel.isPending} onConfirm={() => cancel.mutate(selected)}>
+          {t.sales.cancelText(selected.items.length)}
         </ConfirmModal>
       )}
     </Stack>
@@ -115,7 +117,7 @@ export function SalesPage() {
 
 // Counter sale, or online order with its status
 function SaleBadge({ sale }: { sale: Sale }) {
-  if (sale.channel === 'STORE') return <Badge variant="light" color="gray">Counter</Badge>
+  if (sale.channel === 'STORE') return <Badge variant="light" color="gray">{t.sales.counter}</Badge>
   const status = ORDER_STATUS[sale.status as keyof typeof ORDER_STATUS]
-  return <Badge variant="light" color={status.color}>Online · {status.label}</Badge>
+  return <Badge variant="light" color={status.color}>{t.sales.online(status.label)}</Badge>
 }

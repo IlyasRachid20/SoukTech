@@ -105,8 +105,7 @@ public class LoginAttemptLimiter {
     private TooManyRequestsException blocked(Deque<Instant> attempts, Instant now) {
         long seconds = Math.max(1, Duration.between(now, attempts.peekFirst().plus(window)).toSeconds());
         long minutes = (seconds + 59) / 60;
-        return new TooManyRequestsException("Too many failed login attempts: try again in "
-                + minutes + (minutes == 1 ? " minute" : " minutes"), seconds);
+        return new TooManyRequestsException(seconds, "error.login.tooManyAttempts", minutes);
     }
 
     // Drops keys with no attempt left in the window once there are many of them. If a flood of

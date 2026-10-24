@@ -1,16 +1,20 @@
-// Display helpers. Prices in the API are plain numbers; the shop's currency is set here.
-export const CURRENCY = 'MAD'
+import { LOCALE, t } from '../i18n'
 
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRENCY, minimumFractionDigits: 2 })
-const integer = new Intl.NumberFormat('en-US')
-const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-const shortDay = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' })
+// Display helpers. Prices in the API are plain numbers in dirhams.
+// Shown as "9 500,00 DH", as Moroccan shops write them (docs/DESIGN.md); exports and the API keep "MAD"
+export const CURRENCY_LABEL = 'DH'
 
-export const formatMoney = (value: number) => money.format(value)
+const amount = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const integer = new Intl.NumberFormat(LOCALE)
+const dateTime = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })
+const shortDay = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: 'short', timeZone: 'UTC' })
+
+// A no-break space before "DH", so the amount and its currency never split across two lines
+export const formatMoney = (value: number) => `${amount.format(value)}\u00a0${CURRENCY_LABEL}`
 export const formatInteger = (value: number) => integer.format(value)
 
-// Short amounts for chart axes, where the full format doesn't fit: 36000 -> "36K"
-const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+// Short amounts for chart axes, where the full format doesn't fit: 36000 -> "36 k"
+const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 })
 export const formatCompact = (value: number) => compact.format(value)
 
 // API instants are UTC ("...Z"); shown in the browser's own time zone
@@ -20,6 +24,9 @@ export const formatDateTime = (instant: string) => dateTime.format(new Date(inst
 export const formatDay = (day: string) => shortDay.format(new Date(`${day}T00:00:00Z`))
 
 export const signed = (value: number) => (value > 0 ? `+${value}` : String(value))
+
+// Who made a change: a username, or the API's name for the shop's visitors and automatic work
+export const formatActor = (name: string) => t.common.actors[name] ?? name
 
 // The reduction shown next to a struck-through price: 9999 -> 9500 is 5%
 export const reductionPercent = (price: number, previousPrice: number) => Math.round((1 - price / previousPrice) * 100)
