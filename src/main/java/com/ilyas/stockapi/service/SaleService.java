@@ -79,10 +79,15 @@ public class SaleService {
 
     @Transactional
     public SaleResponse createSale(SaleRequest request) {
-        Customer customer = customerRepository.findById(request.customerId())
-                .orElseThrow(() -> new BadRequestException("error.customer.unknown", String.valueOf(request.customerId())));
         Sale sale = new Sale();
-        sale.setCustomer(customer);
+        if (request.customerId() != null) {
+            Customer customer = customerRepository.findById(request.customerId())
+                    .orElseThrow(() -> new BadRequestException("error.customer.unknown", String.valueOf(request.customerId())));
+            sale.setCustomer(customer);
+        }
+        if (request.paymentMethod() != null) {
+            sale.setPaymentMethod(request.paymentMethod());
+        }
         saleRepository.save(sale);
         if (request.items() != null) {
             addLines(sale, request.items());

@@ -6,6 +6,7 @@ export const paths = {
     login: '/admin/connexion',
     till: '/admin/caisse',
     sales: '/admin/ventes',
+    receipt: (saleId: number) => `/admin/ticket/${saleId}`,
     orders: '/admin/commandes',
     customers: '/admin/clients',
     products: '/admin/produits',

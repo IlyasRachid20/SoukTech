@@ -242,7 +242,7 @@ describe('new sale', () => {
     expect(await screen.findByText('Vente n° 42 enregistrée')).toBeInTheDocument()
     const sales = calls.filter((c) => c.method === 'POST' && c.url === '/api/sales')
     expect(sales).toHaveLength(1)
-    expect(sales[0].body).toEqual({ customerId: 7, items: [{ productId: 1, quantity: 1 }, { productId: 2, quantity: 2 }] })
+    expect(sales[0].body).toEqual({ customerId: 7, paymentMethod: 'CASH', items: [{ productId: 1, quantity: 1 }, { productId: 2, quantity: 2 }] })
     expect(calls.some((c) => c.url === '/api/sale-items')).toBe(false)
   })
 
@@ -294,17 +294,48 @@ describe('new sale', () => {
     expect(await screen.findByText('Vente n° 43 enregistrée')).toBeInTheDocument()
   })
 
-  it('does nothing on F9 while the sale is incomplete', async () => {
+  it('does nothing on F9 while the cart is empty', async () => {
     loggedInAs('CASHIER')
     const calls = mockApi(shop)
     renderApp('/admin/caisse')
-    await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
-    await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
+    await screen.findByLabelText('Ajouter un produit', { selector: 'input' })
 
     await userEvent.keyboard('{F9}')
 
-    expect(screen.getByText('Choisissez le client pour encaisser.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Encaisser' })).toBeDisabled()
     expect(calls.some((c) => c.method === 'POST')).toBe(false)
+  })
+
+  it('sells to a walk-in customer, paid by card, and offers the receipt', async () => {
+    loggedInAs('CASHIER')
+    const calls = mockApi({ ...shop, 'POST /api/sales': [201, { id: 44, customer: null, items: [{}], total: 49.9, paymentMethod: 'CARD' }] })
+    renderApp('/admin/caisse')
+    await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
+    await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
+    await userEvent.click(screen.getByText('Carte'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Encaisser' }))
+
+    expect(await screen.findByText('Vente n° 44 enregistrée')).toBeInTheDocument()
+    const sale = calls.find((c) => c.method === 'POST' && c.url === '/api/sales')
+    expect(sale?.body).toEqual({ customerId: null, paymentMethod: 'CARD', items: [{ productId: 2, quantity: 1 }] })
+    expect(screen.getByRole('link', { name: 'Imprimer le ticket' })).toHaveAttribute('href', '/admin/ticket/44')
+  })
+
+  it('shows a receipt with the lines, the total and how it was paid', async () => {
+    loggedInAs('CASHIER')
+    mockApi({
+      'GET /api/sales/44': [200, {
+        id: 44, customer: null, saleDate: '2026-10-24T10:00:00Z', total: 99.8, paymentMethod: 'TRANSFER', channel: 'STORE', status: 'COMPLETED',
+        items: [{ id: 1, saleId: 44, product: { id: 2, name: 'USB-C Cable' }, quantity: 2, unitPrice: 49.9, lineTotal: 99.8 }],
+      }],
+    })
+    renderApp('/admin/ticket/44')
+
+    expect(await screen.findByRole('article', { name: 'Ticket n° 44' })).toBeInTheDocument()
+    expect(screen.getByText(/2 × USB-C Cable/)).toBeInTheDocument()
+    expect(screen.getByText('Payé : Virement')).toBeInTheDocument()
+    expect(screen.queryByText(/Client :/)).not.toBeInTheDocument()
   })
 
   it('puts the cursor back in the product search with F2', async () => {
@@ -356,17 +387,6 @@ describe('new sale', () => {
     await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
 
     expect(await screen.findByRole('option', { name: /Galaxy S26 · 9\s500,00\sDH \(avant 9\s999,00\sDH\)/ })).toBeInTheDocument()
-  })
-
-  it("can't be completed without a customer", async () => {
-    loggedInAs('CASHIER')
-    mockApi(shop)
-    renderApp('/admin/caisse')
-
-    await userEvent.click(await screen.findByLabelText('Ajouter un produit', { selector: 'input' }))
-    await userEvent.click(await screen.findByRole('option', { name: /USB-C Cable/ }))
-
-    expect(screen.getByRole('button', { name: 'Encaisser' })).toBeDisabled()
   })
 })
 

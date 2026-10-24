@@ -6,6 +6,6 @@ import com.ilyas.stockapi.entity.Customer;
 public record CustomerSummary(Long id, String name) {
 
     public static CustomerSummary from(Customer customer) {
-        return new CustomerSummary(customer.getId(), customer.getName());
+        return customer == null ? null : new CustomerSummary(customer.getId(), customer.getName());
     }
 }

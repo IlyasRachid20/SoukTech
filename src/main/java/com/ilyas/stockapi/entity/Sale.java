@@ -15,7 +15,8 @@ public class Sale {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    // Empty for a walk-in customer at the counter
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @Column(name = "sale_date", nullable = false)
@@ -31,6 +32,10 @@ public class Sale {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private SaleStatus status = SaleStatus.COMPLETED;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", nullable = false, length = 10)
+    private PaymentMethod paymentMethod = PaymentMethod.CASH;
 
     // Online orders only
     @Column(name = "order_number", length = 20, unique = true)
@@ -59,6 +64,9 @@ public class Sale {
 
     public SaleStatus getStatus() { return status; }
     public void setStatus(SaleStatus status) { this.status = status; }
+
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
 
     public String getOrderNumber() { return orderNumber; }
     public void setOrderNumber(String orderNumber) { this.orderNumber = orderNumber; }

@@ -98,6 +98,24 @@ test('a cashier sells two products in one sale and the stock goes down', async (
   await expect(latest).toContainText('Vente')
 })
 
+test('a cashier sells to a walk-in customer paid by card and opens the receipt', async ({ page }) => {
+  await logIn(page, cashier)
+  await page.getByRole('link', { name: 'Caisse' }).click()
+  // No customer chosen: a walk-in sale
+  await pick(page, 'Ajouter un produit', /Câble USB-C 1 m/)
+  await page.getByText('Carte', { exact: true }).click()
+  await page.getByRole('button', { name: 'Encaisser' }).click()
+  await expect(page.getByText(/^Vente n° \d+ enregistrée$/)).toBeVisible()
+
+  // The receipt opens in its own tab, ready to print
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('link', { name: 'Imprimer le ticket' }).click()
+  const receipt = await popup
+  await expect(receipt.getByRole('article', { name: /^Ticket n° \d+$/ })).toBeVisible()
+  await expect(receipt.getByText('Payé : Carte')).toBeVisible()
+  await expect(receipt.getByText(/Client :/)).toHaveCount(0)
+})
+
 test('a cashier sees no revenue and cannot open user management', async ({ page }) => {
   await logIn(page, cashier)
 

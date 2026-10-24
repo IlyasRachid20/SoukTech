@@ -31,6 +31,7 @@ const SalesPage = lazy(() => import('./pages/SalesPage').then((m) => ({ default:
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })))
 const CustomersPage = lazy(() => import('./pages/CustomersPage').then((m) => ({ default: m.CustomersPage })))
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })))
+const ReceiptPage = lazy(() => import('./pages/ReceiptPage').then((m) => ({ default: m.ReceiptPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 
 // An old (English) address: the same page at its French address, query string kept
@@ -68,6 +69,8 @@ export const routes = [
     ),
     children: [{ index: true, element: <NewSalePage /> }],
   },
+  // The receipt is a bare page, made to be printed
+  { path: '/admin/ticket/:id', element: <RequireAuth><ReceiptPage /></RequireAuth> },
   {
     path: '/admin',
     element: (
