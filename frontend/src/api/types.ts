@@ -38,6 +38,8 @@ export interface Product {
   lowStock: boolean
   // Shown in the online shop
   published: boolean
+  // What the shop paid: only sent to admins, null when unknown
+  purchasePrice: number | null
   // Cover first
   images: ProductImage[]
 }
@@ -154,6 +156,9 @@ export interface SalesSummary {
   // The part of the totals from delivered online orders
   onlineSalesCount: number
   onlineRevenue: number
+  // Only counts the lines whose purchase price was known; revenueWithoutCost is the revenue of the others
+  profit: number
+  revenueWithoutCost: number
 }
 
 export interface DailySales {
@@ -168,6 +173,7 @@ export interface TopProduct {
   name: string
   quantitySold: number
   revenue: number
+  profit: number
 }
 
 // categoryId is null for the "Uncategorized" group

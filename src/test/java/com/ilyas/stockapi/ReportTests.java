@@ -72,6 +72,8 @@ class ReportTests {
 		Category phones = new Category();
 		phones.setName("Phones");
 		phone.setCategory(categoryRepository.save(phones));
+		phone.setPurchasePrice(new BigDecimal("8000.00"));
+		productRepository.save(phone);
 		Product cable = product("USB-C Cable", "49.90");
 
 		Sale first = sale(ahmed, "2026-09-10T09:00:00Z");
@@ -93,7 +95,10 @@ class ReportTests {
 				.andExpect(jsonPath("$.salesCount").value(2))
 				.andExpect(jsonPath("$.itemsSold").value(6))
 				.andExpect(jsonPath("$.revenue").value(9749.50))
-				.andExpect(jsonPath("$.averageSale").value(4874.75));
+				.andExpect(jsonPath("$.averageSale").value(4874.75))
+				// Only the phone's cost is known: 9500 - 8000. The cables' 249.50 is left out of the profit
+				.andExpect(jsonPath("$.profit").value(1500.00))
+				.andExpect(jsonPath("$.revenueWithoutCost").value(249.50));
 	}
 
 	@Test
@@ -113,7 +118,9 @@ class ReportTests {
 				.andExpect(jsonPath("$[*].name", contains("USB-C Cable", "Galaxy S26")))
 				.andExpect(jsonPath("$[0].quantitySold").value(5))
 				.andExpect(jsonPath("$[0].revenue").value(249.50))
-				.andExpect(jsonPath("$[1].quantitySold").value(1));
+				.andExpect(jsonPath("$[0].profit").value(0))
+				.andExpect(jsonPath("$[1].quantitySold").value(1))
+				.andExpect(jsonPath("$[1].profit").value(1500.00));
 
 		mockMvc.perform(get("/api/reports/top-products?" + RANGE + "&limit=1"))
 				.andExpect(jsonPath("$.length()").value(1));
@@ -139,10 +146,10 @@ class ReportTests {
 				.andReturn().getResponse().getContentAsString();
 
 		assertThat(csv.lines()).containsExactly(
-				"date,sale_id,customer,product,category,quantity,unit_price,line_total,channel",
-				"2026-09-10 10:00:00," + saleIdAt("2026-09-10T09:00:00Z") + ",Ahmed,Galaxy S26,Phones,1,9500.00,9500.00,STORE",
-				"2026-09-10 10:00:00," + saleIdAt("2026-09-10T09:00:00Z") + ",Ahmed,USB-C Cable,,2,49.90,99.80,STORE",
-				"2026-09-11 00:30:00," + saleIdAt("2026-09-10T23:30:00Z") + ",\"Sara, \"\"VIP\"\"\",USB-C Cable,,3,49.90,149.70,STORE");
+				"date,sale_id,customer,product,category,quantity,unit_price,line_total,channel,unit_cost",
+				"2026-09-10 10:00:00," + saleIdAt("2026-09-10T09:00:00Z") + ",Ahmed,Galaxy S26,Phones,1,9500.00,9500.00,STORE,8000.00",
+				"2026-09-10 10:00:00," + saleIdAt("2026-09-10T09:00:00Z") + ",Ahmed,USB-C Cable,,2,49.90,99.80,STORE,",
+				"2026-09-11 00:30:00," + saleIdAt("2026-09-10T23:30:00Z") + ",\"Sara, \"\"VIP\"\"\",USB-C Cable,,3,49.90,149.70,STORE,");
 	}
 
 	@Test
@@ -210,6 +217,7 @@ class ReportTests {
 		item.setProduct(product);
 		item.setQuantity(quantity);
 		item.setUnitPrice(product.getPrice());
+		item.setUnitCost(product.getPurchasePrice());
 		saleItemRepository.save(item);
 	}
 

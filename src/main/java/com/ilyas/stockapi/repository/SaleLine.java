@@ -14,7 +14,13 @@ public record SaleLine(
         Long categoryId,
         String categoryName,
         Integer quantity,
-        BigDecimal unitPrice) {
+        BigDecimal unitPrice,
+        BigDecimal unitCost) { // null when the purchase price was unknown
+
+    /** Revenue minus cost of the line, or null when its cost is unknown. */
+    public BigDecimal profit() {
+        return unitCost == null ? null : lineTotal().subtract(unitCost.multiply(BigDecimal.valueOf(quantity)));
+    }
 
     public BigDecimal lineTotal() {
         return unitPrice.multiply(BigDecimal.valueOf(quantity));

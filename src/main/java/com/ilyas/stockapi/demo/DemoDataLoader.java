@@ -159,25 +159,25 @@ public class DemoDataLoader implements ApplicationRunner {
         long chargers = category("Chargeurs et câbles");
         long protection = category("Protection");
 
-        // name, price, initial stock, minimum level, category, description: phones first, then accessories.
+        // name, price, purchase price, initial stock, minimum level, category, description: phones first, then accessories.
         // Some prices change during the month (see below), so the shop shows price reductions.
         // Each product gets its picture from demo/pictures (drawn for the demo, see frontend/scripts).
         List<Long> products = List.of(
-                product("Galaxy S26", "9999.00", 30, 5, phones,
+                product("Galaxy S26", "9999.00", "8400.00", 30, 5, phones,
                         "Écran AMOLED de 6,2 pouces, 256 Go de stockage et triple appareil photo. Garantie deux ans."),
-                product("iPhone 17", "12900.00", 16, 5, phones,
+                product("iPhone 17", "12900.00", "11200.00", 16, 5, phones,
                         "Écran de 6,1 pouces, 128 Go de stockage et une batterie qui tient toute la journée. Garantie deux ans."),
-                product("Redmi Note 15", "2899.00", 45, 8, phones,
+                product("Redmi Note 15", "2899.00", "2400.00", 45, 8, phones,
                         "Grand écran de 6,7 pouces, 128 Go de stockage et charge rapide, à petit prix."),
-                product("AirPods Pro 3", "2590.00", 18, 6, audio,
+                product("AirPods Pro 3", "2590.00", "2000.00", 18, 6, audio,
                         "Écouteurs sans fil à réduction de bruit, avec boîtier de charge USB-C."),
-                product("Chargeur USB-C 45 W", "199.00", 90, 15, chargers,
+                product("Chargeur USB-C 45 W", "199.00", "120.00", 90, 15, chargers,
                         "Chargeur secteur rapide pour téléphones et tablettes, avec un port USB-C."),
-                product("Câble USB-C 1 m", "49.90", 60, 20, chargers,
+                product("Câble USB-C 1 m", "49.90", "20.00", 60, 20, chargers,
                         "Câble tressé USB-C vers USB-C d'un mètre, pour la charge et les données."),
-                product("Protection d'écran", "79.00", 55, 15, protection,
+                product("Protection d'écran", "79.00", "25.00", 55, 15, protection,
                         "Verre trempé qui protège l'écran des rayures et des petites chutes."),
-                product("Coque de téléphone", "149.00", 35, 10, protection,
+                product("Coque de téléphone", "149.00", "55.00", 35, 10, protection,
                         "Coque fine qui amortit les chocs, avec des bords relevés autour de l'appareil photo."));
         // The initial stock arrived the day before the first sale
         movementRepository.findAll().forEach(m -> {
@@ -251,9 +251,9 @@ public class DemoDataLoader implements ApplicationRunner {
                 .orElseGet(() -> categoryService.create(new CategoryRequest(name)).id());
     }
 
-    private long product(String name, String price, int quantity, int minQuantity, long categoryId, String description) {
+    private long product(String name, String price, String cost, int quantity, int minQuantity, long categoryId, String description) {
         long id = productService.create(
-                new ProductRequest(name, new BigDecimal(price), quantity, minQuantity, categoryId, description, true)).id();
+                new ProductRequest(name, new BigDecimal(price), quantity, minQuantity, categoryId, description, true, new BigDecimal(cost))).id();
         // "Câble USB-C 1 m" -> demo/pictures/cable-usb-c-1-m.jpg
         ClassPathResource picture = new ClassPathResource("demo/pictures/" + Slugs.of(name) + ".jpg");
         if (picture.exists()) {
@@ -307,7 +307,8 @@ public class DemoDataLoader implements ApplicationRunner {
     // moves the change back to that day of the demo month
     private void changePrice(long productId, String name, String price, long categoryId, Instant when) {
         String description = productRepository.findById(productId).orElseThrow().getDescription();
-        productService.update(productId, new ProductRequest(name, new BigDecimal(price), null, null, categoryId, description, null));
+        productService.update(productId, new ProductRequest(name, new BigDecimal(price), null, null, categoryId, description, null,
+                productRepository.findById(productId).orElseThrow().getPurchasePrice()));
         priceChangeRepository.findByProductIdOrderByChangedAtDescIdDesc(productId).stream().findFirst().ifPresent(change -> {
             change.setChangedAt(when);
             priceChangeRepository.save(change);

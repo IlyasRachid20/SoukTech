@@ -28,6 +28,10 @@ public class Product {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    // What the shop paid for it (admins only see it); null when unknown
+    @Column(name = "purchase_price", precision = 10, scale = 2)
+    private BigDecimal purchasePrice;
+
     @Column(nullable = false)
     private Integer quantity = 0;
 
@@ -57,6 +61,9 @@ public class Product {
     private List<ProductImage> images = new ArrayList<>();
 
     // Getters and setters
+    public BigDecimal getPurchasePrice() { return purchasePrice; }
+    public void setPurchasePrice(BigDecimal purchasePrice) { this.purchasePrice = purchasePrice; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

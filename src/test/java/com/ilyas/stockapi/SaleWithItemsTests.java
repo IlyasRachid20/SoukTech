@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -150,6 +151,29 @@ class SaleWithItemsTests {
 				+ "{\"productId\":" + cable + ",\"quantity\":1}]}")
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.paymentMethod").value("CARD"));
+	}
+
+	@Test
+	void soldLineKeepsThePurchasePriceOfTheDayAndOnlyAdminsSeeIt() throws Exception {
+		long charger = idOf(asAdmin("/api/products",
+				"{\"name\":\"Charger\",\"price\":199.00,\"purchasePrice\":120.00,\"quantity\":5}"));
+		postJson("/api/sales", "{\"items\":[{\"productId\":" + charger + ",\"quantity\":1}]}")
+				.andExpect(status().isCreated());
+
+		// The purchase price changes afterwards: the sold line keeps the old one
+		mockMvc.perform(put("/api/products/" + charger).with(user("admin").roles("ADMIN"))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"name\":\"Charger\",\"price\":199.00,\"purchasePrice\":150.00}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.purchasePrice").value(150.00));
+		assertThat(saleItemRepository.findAll()).singleElement()
+				.satisfies(item -> assertThat(item.getUnitCost()).isEqualByComparingTo("120.00"));
+
+		// A cashier never sees what the shop paid
+		mockMvc.perform(get("/api/products/" + charger)).andExpect(jsonPath("$.purchasePrice").doesNotExist());
+		mockMvc.perform(get("/api/products")).andExpect(jsonPath("$.content[0].purchasePrice").doesNotExist());
+		mockMvc.perform(get("/api/products/" + charger).with(user("admin").roles("ADMIN")))
+				.andExpect(jsonPath("$.purchasePrice").value(150.00));
 	}
 
 	@Test

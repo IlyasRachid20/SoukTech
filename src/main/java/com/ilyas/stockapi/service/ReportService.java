@@ -63,7 +63,8 @@ public class ReportService {
                 : revenue.divide(BigDecimal.valueOf(salesCount), 2, RoundingMode.HALF_UP);
         List<SaleLine> online = lines.stream().filter(line -> line.channel() == SaleChannel.ONLINE).toList();
         return new SalesSummary(range.from(), range.to(), salesCount, itemsSold(lines), revenue, average,
-                online.stream().map(SaleLine::saleId).distinct().count(), total(online));
+                online.stream().map(SaleLine::saleId).distinct().count(), total(online),
+                profit(lines), total(lines.stream().filter(line -> line.unitCost() == null).toList()));
     }
 
     public List<DailySales> salesByDay(LocalDate from, LocalDate to) {
@@ -87,7 +88,7 @@ public class ReportService {
                 .collect(Collectors.groupingBy(SaleLine::productId, LinkedHashMap::new, Collectors.toList()));
         return byProduct.values().stream()
                 .map(productLines -> new TopProduct(productLines.get(0).productId(), productLines.get(0).productName(),
-                        itemsSold(productLines), total(productLines)))
+                        itemsSold(productLines), total(productLines), profit(productLines)))
                 .sorted(Comparator.comparingLong(TopProduct::quantitySold).reversed()
                         .thenComparing(TopProduct::revenue, Comparator.reverseOrder()))
                 .limit(limit)
@@ -112,7 +113,7 @@ public class ReportService {
 
     // One row per sold line; opens fine in Excel and Google Sheets
     public void writeSalesCsv(LocalDate from, LocalDate to, Writer out) throws IOException {
-        out.write("date,sale_id,customer,product,category,quantity,unit_price,line_total,channel\n");
+        out.write("date,sale_id,customer,product,category,quantity,unit_price,line_total,channel,unit_cost\n");
         for (SaleLine line : lines(range(from, to))) {
             out.write(String.join(",",
                     CSV_DATE_TIME.format(line.saleDate().atZone(zone)),
@@ -123,7 +124,8 @@ public class ReportService {
                     line.quantity().toString(),
                     line.unitPrice().toPlainString(),
                     line.lineTotal().toPlainString(),
-                    line.channel().name()));
+                    line.channel().name(),
+                    line.unitCost() == null ? "" : line.unitCost().toPlainString()));
             out.write("\n");
         }
     }
@@ -154,6 +156,11 @@ public class ReportService {
 
     private static BigDecimal total(List<SaleLine> lines) {
         return money(lines.stream().map(SaleLine::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+
+    // Profit of the lines whose purchase price was known
+    private static BigDecimal profit(List<SaleLine> lines) {
+        return money(lines.stream().map(SaleLine::profit).filter(java.util.Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
     private static BigDecimal money(BigDecimal value) {

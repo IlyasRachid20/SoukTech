@@ -265,6 +265,8 @@ export const fr = {
       description: 'Description (facultative)',
       descriptionPlaceholder: 'Ce que le client doit savoir, pour la boutique en ligne',
       price: 'Prix (DH)',
+      purchasePrice: "Prix d'achat (DH, facultatif)",
+      purchasePriceHint: 'Ce que vous avez payé : sert à calculer le bénéfice. Les caissiers ne le voient pas.',
       initialStock: 'Stock initial',
       minimum: 'Stock minimum (alerte de stock bas)',
       published: 'Afficher dans la boutique en ligne',
@@ -337,6 +339,9 @@ export const fr = {
     revenue: "Chiffre d'affaires",
     online: (amount: string, count: number) =>
       `En ligne : ${amount} (${count} commande${count < 2 ? '' : 's'} livrée${count < 2 ? '' : 's'})`,
+    profit: 'Bénéfice',
+    profitHint: (amount: string) => `Hors ${amount} de ventes sans prix d'achat`,
+    profitAllKnown: 'Prix de vente moins prix d\'achat',
     salesCount: 'Ventes',
     itemsSold: 'Articles vendus',
     averageSale: 'Vente moyenne',

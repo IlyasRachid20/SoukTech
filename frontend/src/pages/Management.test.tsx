@@ -44,7 +44,26 @@ describe('products', () => {
 
     expect(await within(dialog).findByText('must be greater than or equal to 0.00')).toBeInTheDocument()
     expect(calls.find((c) => c.method === 'POST')?.body)
-      .toEqual({ name: 'Charger', price: 199, minQuantity: 0, quantity: 0, categoryId: null, description: null, published: true })
+      .toEqual({ name: 'Charger', price: 199, purchasePrice: null, minQuantity: 0, quantity: 0, categoryId: null, description: null, published: true })
+  })
+
+  it('records what the shop paid for a product, to know the profit', async () => {
+    loggedInAs('ADMIN')
+    const calls = mockApi({
+      'GET /api/products': [200, page([phone])],
+      'GET /api/categories': [200, [phones]],
+      'POST /api/products': [201, { ...phone, id: 6, name: 'Charger' }],
+    })
+    renderApp('/admin/produits')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Nouveau produit' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Nom'), 'Charger')
+    await userEvent.type(within(dialog).getByLabelText('Prix (DH)'), '199')
+    await userEvent.type(within(dialog).getByLabelText(/Prix d'achat/), '120')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Créer' }))
+
+    await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({ price: 199, purchasePrice: 120 }))
   })
 
   it('files a new product in a category', async () => {
@@ -65,7 +84,7 @@ describe('products', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Créer' }))
 
     await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body)
-      .toEqual({ name: 'Redmi Note 15', price: 2899, minQuantity: 0, quantity: 0, categoryId: 3, description: null, published: true }))
+      .toEqual({ name: 'Redmi Note 15', price: 2899, purchasePrice: null, minQuantity: 0, quantity: 0, categoryId: 3, description: null, published: true }))
   })
 
   it('shows each product category and filters the list by category, in the address too', async () => {

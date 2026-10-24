@@ -66,9 +66,11 @@ function SalesReports({ days, onDaysChange, range }: { days: string; onDaysChang
 
       <QueryState isPending={summary.isPending} error={summary.error}>
         {summary.data && (
-          <SimpleGrid cols={{ base: 2, md: 4 }}>
+          <SimpleGrid cols={{ base: 2, md: 5 }}>
             <Kpi label={t.dashboard.revenue} value={formatMoney(summary.data.revenue)}
               hint={t.dashboard.online(formatMoney(summary.data.onlineRevenue), summary.data.onlineSalesCount)} />
+            <Kpi label={t.dashboard.profit} value={formatMoney(summary.data.profit)}
+              hint={summary.data.revenueWithoutCost > 0 ? t.dashboard.profitHint(formatMoney(summary.data.revenueWithoutCost)) : t.dashboard.profitAllKnown} />
             <Kpi label={t.dashboard.salesCount} value={formatInteger(summary.data.salesCount)} />
             <Kpi label={t.dashboard.itemsSold} value={formatInteger(summary.data.itemsSold)} />
             <Kpi label={t.dashboard.averageSale} value={formatMoney(summary.data.averageSale)} />
