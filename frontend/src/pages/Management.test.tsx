@@ -482,4 +482,73 @@ describe('customers and users', () => {
     await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body)
       .toEqual({ username: 'sara', password: 'sara-password-1', role: 'CASHIER' }))
   })
+
+  it('lets an admin set a new password for someone else, not for themselves', async () => {
+    loggedInAs('ADMIN')
+    const calls = mockApi({
+      'GET /api/users': [200, page([
+        { id: 1, username: 'admin', role: 'ADMIN', enabled: true },
+        { id: 2, username: 'sara', role: 'CASHIER', enabled: true },
+      ])],
+      'PUT /api/users/2/password': [204, null],
+    })
+    renderApp('/admin/users')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New password for sara' }))
+    expect(screen.queryByRole('button', { name: 'New password for admin' })).not.toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('New password'), 'new-sara-password')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Set password' }))
+
+    await waitFor(() => expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ password: 'new-sara-password' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('lets a cashier change their own password and keeps the session with the new token', async () => {
+    loggedInAs('CASHIER')
+    const calls = mockApi({
+      'GET /api/products/low-stock': [200, page([])],
+      'POST /api/auth/password': [200, { accessToken: 'token-456', tokenType: 'Bearer', expiresIn: 28800 }],
+    })
+    renderApp('/admin')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Change my password' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Current password'), 'sara-password-1')
+    await userEvent.type(within(dialog).getByLabelText('New password'), 'sara-password-2')
+    await userEvent.type(within(dialog).getByLabelText('New password again'), 'sara-password-2')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Change password' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const sent = calls.find((c) => c.url === '/api/auth/password')
+    expect(sent?.body).toEqual({ currentPassword: 'sara-password-1', newPassword: 'sara-password-2' })
+    expect(sent?.auth).toBe('Bearer token-123')
+    // The old token no longer works on the API: the session now holds the new one
+    expect(JSON.parse(localStorage.getItem('stock-api.session') ?? '{}')).toMatchObject({ token: 'token-456', username: 'sara' })
+  })
+
+  it('shows a wrong current password under its field', async () => {
+    loggedInAs('CASHIER')
+    mockApi({
+      'GET /api/products/low-stock': [200, page([])],
+      'POST /api/auth/password': [400, { error: 'The current password is incorrect' }],
+    })
+    renderApp('/admin')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Change my password' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Current password'), 'not-my-password')
+    await userEvent.type(within(dialog).getByLabelText('New password'), 'sara-password-2')
+    await userEvent.type(within(dialog).getByLabelText('New password again'), 'sara-password-3')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Change password' }))
+    // Checked in the browser first: the two new passwords must match
+    expect(await within(dialog).findByText('The two passwords are different')).toBeInTheDocument()
+
+    await userEvent.clear(within(dialog).getByLabelText('New password again'))
+    await userEvent.type(within(dialog).getByLabelText('New password again'), 'sara-password-2')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Change password' }))
+
+    expect(await within(dialog).findByText('The current password is incorrect')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('stock-api.session') ?? '{}')).toMatchObject({ token: 'token-123' })
+  })
 })

@@ -40,9 +40,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(newSession)
   }, [])
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const response = await api<LoginResponse>('/api/auth/password', { method: 'POST', body: { currentPassword, newPassword } })
+    const current = loadSession()
+    if (!current) return
+    const newSession: Session = { ...current, token: response.accessToken, expiresAt: Date.now() + response.expiresIn * 1000 }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newSession))
+    setSession(newSession)
+  }, [])
+
   const value = useMemo<AuthValue>(
-    () => ({ session, isAdmin: session?.roles.includes('ADMIN') ?? false, login, logout }),
-    [session, login, logout],
+    () => ({ session, isAdmin: session?.roles.includes('ADMIN') ?? false, login, changePassword, logout }),
+    [session, login, changePassword, logout],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

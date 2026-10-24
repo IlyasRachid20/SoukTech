@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { ActionIcon, Badge, Button, Group, Modal, PasswordInput, SegmentedControl, Stack, Table, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconKey, IconPlus, IconTrash } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
 import type { Page, Role, User } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ConfirmModal } from '../components/ConfirmModal'
+import { ResetPasswordModal } from '../components/PasswordModals'
 import { QueryState } from '../components/QueryState'
 import { notifyError, notifySuccess, showApiErrors } from '../utils/notify'
 
@@ -16,6 +17,7 @@ export function UsersPage() {
   const queryClient = useQueryClient()
   const [creating, setCreating] = useState(false)
   const [deleting, setDeleting] = useState<User | null>(null)
+  const [resetting, setResetting] = useState<User | null>(null)
 
   const users = useQuery({
     queryKey: ['users'],
@@ -58,9 +60,14 @@ export function UsersPage() {
                 <Table.Td><Badge color={u.role === 'ADMIN' ? 'grape' : 'blue'} variant="light">{u.role}</Badge></Table.Td>
                 <Table.Td ta="right">
                   {u.username !== session?.username && (
-                    <ActionIcon variant="subtle" color="red" aria-label={`Delete ${u.username}`} onClick={() => setDeleting(u)}>
-                      <IconTrash size={18} />
-                    </ActionIcon>
+                    <Group gap={4} justify="flex-end" wrap="nowrap">
+                      <ActionIcon variant="subtle" aria-label={`New password for ${u.username}`} onClick={() => setResetting(u)}>
+                        <IconKey size={18} />
+                      </ActionIcon>
+                      <ActionIcon variant="subtle" color="red" aria-label={`Delete ${u.username}`} onClick={() => setDeleting(u)}>
+                        <IconTrash size={18} />
+                      </ActionIcon>
+                    </Group>
                   )}
                 </Table.Td>
               </Table.Tr>
@@ -70,10 +77,11 @@ export function UsersPage() {
       </QueryState>
 
       {creating && <NewUserModal onClose={() => setCreating(false)} />}
+      {resetting && <ResetPasswordModal user={resetting} onClose={() => setResetting(null)} />}
       {deleting && (
         <ConfirmModal opened onClose={() => setDeleting(null)} title="Delete user" confirmLabel="Delete"
           loading={remove.isPending} onConfirm={() => remove.mutate(deleting)}>
-          Delete {deleting.username}? They won't be able to log in anymore.
+          Delete {deleting.username}? They are logged out at once and can't log in anymore.
         </ConfirmModal>
       )}
     </Stack>

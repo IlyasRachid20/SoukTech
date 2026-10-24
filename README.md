@@ -35,7 +35,7 @@ Every feature was added through a reviewed pull request with its tests, and bugs
 
 ## Highlights
 
-- **Secure by default:** every endpoint needs a JWT from `POST /api/auth/login`; passwords are stored as BCrypt hashes; `ADMIN` and `CASHIER` roles.
+- **Secure by default:** every endpoint needs a JWT from `POST /api/auth/login`; passwords are stored as BCrypt hashes; `ADMIN` and `CASHIER` roles. Password guessing is cut off after 5 failed logins (429), and a token stops working as soon as its account is deleted or its password changes.
 - **Full stock history:** every change (initial stock, restock, correction, sale, cancelled sale) is recorded with the quantity before and after, who made it and when. When stock doesn't add up, the history shows why.
 - **Low-stock alerts:** each product has a minimum level; `GET /api/products/low-stock` lists what needs reordering, emptiest first.
 - **Categories:** products are filed in categories (Phones, Audio…), the product list filters by category, and the reports show the revenue of each category. A category can only be deleted once it's empty.
@@ -141,8 +141,8 @@ erDiagram
 | Sale items | `GET/POST /api/sale-items` · `GET/DELETE /api/sale-items/{id}` |
 | Online orders (staff) | `GET /api/orders?status=&search=` · `GET /api/orders/counts` · `GET /api/orders/{id}` · `POST /api/orders/{id}/status` |
 | Online shop (public, no login) | `GET /api/shop/home` · `GET /api/shop/categories` · `GET /api/shop/products?category=&search=&ids=` · `GET /api/shop/products/{id}` · `GET /api/shop/info` (delivery fee) · `POST /api/shop/orders` · `POST /api/shop/orders/track` |
-| Auth | `POST /api/auth/login` (public) · `GET /api/auth/me` |
-| Users (`ADMIN` only) | `GET/POST /api/users` · `DELETE /api/users/{id}` |
+| Auth | `POST /api/auth/login` (public) · `GET /api/auth/me` · `POST /api/auth/password` (change my password) |
+| Users (`ADMIN` only) | `GET/POST /api/users` · `PUT /api/users/{id}/password` (set a new password) · `DELETE /api/users/{id}` |
 
 Full details, request bodies and a **Try it out** button: http://localhost:8080/swagger-ui.html
 
@@ -157,6 +157,10 @@ POST /api/auth/login
 ```
 
 Send the token on every other request as `Authorization: Bearer <accessToken>`. In Swagger UI, click **Authorize** and paste it. Without a valid token the API answers `401`; with a role that isn't allowed, `403`. The login endpoint ignores any token sent with it, so an expired token (for example one Swagger UI still remembers) never blocks logging in again.
+
+**Tokens follow their account.** Every request checks the token's account in the database: deleting an account, or changing or resetting its password, ends its sessions at once (`401`), and a role change applies to the next request. `POST /api/auth/password` (`{"currentPassword", "newPassword"}`) answers with a new token for the current session; an admin sets a new password for someone else with `PUT /api/users/{id}/password` (`{"password"}`).
+
+**Against password guessing.** After 5 failed logins for one username, or 20 from one address, within 15 minutes, logging in answers `429 Too Many Requests` with a `Retry-After` header, even with the right password, until the oldest failure is 15 minutes old. A wrong current password on a password change counts the same way. The counters live in memory (one server). Settings: `app.security.login-max-failures`, `login-max-failures-per-address` and `login-window`.
 
 On first start, when there are no users, an `admin` account is created with the password from `APP_ADMIN_PASSWORD`, or a generated one printed once in the logs. The admin then creates the other accounts with `POST /api/users`.
 
@@ -341,7 +345,7 @@ The `frontend/` folder holds one React + TypeScript app with two parts.
 
 **The back-office** at `/admin`, for the staff (login):
 
-- **Login** with the API's JWT; the session ends when the token expires.
+- **Login** with the API's JWT; the session ends when the token expires, or at once when the account is deleted or its password changed elsewhere. **Change my password** (key icon in the top bar) keeps the current session and logs out the other devices.
 - **Dashboard:** revenue, sales, items sold and average sale for 7, 30 or 90 days, a revenue-per-day chart, the online part of the revenue, best sellers, revenue by category, CSV export (admins), and the low-stock list (everyone).
 - **New sale:** pick a customer, add products (with price and stock shown), adjust quantities, see the total, complete the sale in one request.
 - **Sales:** list with totals, where each sale was made (counter or online, with the order's status), details of each sale, cancelling a counter sale puts its items back in stock (admins).
@@ -350,7 +354,7 @@ The `frontend/` folder holds one React + TypeScript app with two parts.
 - **Categories** (admins): add, rename and delete categories; each one links to its products.
 - **Customers:** search, create and edit (everyone), delete (admins).
 - **Stock history:** every stock change with who made it and when, filterable by type.
-- **Users** (admins): create cashier or admin accounts, delete accounts.
+- **Users** (admins): create cashier or admin accounts, set a new password for someone who forgot theirs, delete accounts.
 
 What the interface shows depends on the role: cashiers don't see (or load) the revenue reports.
 
@@ -420,7 +424,8 @@ src/main/resources/db/migration
 - [x] Online shop: home, categories, product pages, cart
 - [x] Online checkout with cash on delivery, order tracking
 - [x] Orders in the back-office: confirm, ship, deliver, cancel, automatic cancellation after 48 hours
-- [ ] Security: login attempt limit, access ends when a user is deleted, change password
+- [x] Security: login attempt limit, access ends when a user is deleted or their password changes, change and reset passwords
+- [ ] Security: trust `X-Forwarded-For` only from the hosting platform's proxy (today any client can set it, which weakens the per-address limits), Content-Security-Policy header, disable an account without deleting it
 
 ## Author
 

@@ -24,6 +24,10 @@ public class AppUser {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    // Written into every token at login; a password change adds 1, so older tokens stop working
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion = 0;
+
     // Getters and setters
     public Long getId() { return id; }
 
@@ -38,4 +42,7 @@ public class AppUser {
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+    public int getTokenVersion() { return tokenVersion; }
+    public void setTokenVersion(int tokenVersion) { this.tokenVersion = tokenVersion; }
 }

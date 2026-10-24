@@ -1,13 +1,14 @@
 import { Suspense } from 'react'
-import { AppShell, Badge, Burger, Button, Center, Group, Loader, NavLink, Text } from '@mantine/core'
+import { ActionIcon, AppShell, Badge, Burger, Button, Center, Group, Loader, NavLink, Text, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
-import { IconBox, IconBuildingStore, IconCashRegister, IconCategory, IconGauge, IconTruckDelivery, IconHistory, IconLogout, IconReceipt, IconUserShield, IconUsers } from '@tabler/icons-react'
+import { IconBox, IconBuildingStore, IconCashRegister, IconCategory, IconGauge, IconTruckDelivery, IconHistory, IconKey, IconLogout, IconReceipt, IconUserShield, IconUsers } from '@tabler/icons-react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { api } from '../api/client'
 import type { OrderStatus } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { Logo } from '../components/Logo'
+import { ChangePasswordModal } from '../components/PasswordModals'
 
 const links = [
   { to: '/admin', label: 'Dashboard', icon: IconGauge },
@@ -23,6 +24,7 @@ const links = [
 
 export function AppLayout() {
   const [opened, { toggle, close }] = useDisclosure()
+  const [passwordOpened, { open: openPassword, close: closePassword }] = useDisclosure()
   const { session, isAdmin, logout } = useAuth()
   const { pathname } = useLocation()
   // Online orders waiting for a call, checked every minute
@@ -51,6 +53,11 @@ export function AppLayout() {
             </Button>
             <Text size="sm" visibleFrom="xs">{session?.username}</Text>
             <Badge color={isAdmin ? 'grape' : 'blue'} variant="light">{isAdmin ? 'Admin' : 'Cashier'}</Badge>
+            <Tooltip label="Change my password">
+              <ActionIcon variant="subtle" aria-label="Change my password" onClick={openPassword}>
+                <IconKey size={18} />
+              </ActionIcon>
+            </Tooltip>
             <Button variant="subtle" size="xs" leftSection={<IconLogout size={16} />} onClick={logout}>
               Log out
             </Button>
@@ -79,6 +86,8 @@ export function AppLayout() {
           <Outlet />
         </Suspense>
       </AppShell.Main>
+
+      {passwordOpened && <ChangePasswordModal onClose={closePassword} />}
     </AppShell>
   )
 }
