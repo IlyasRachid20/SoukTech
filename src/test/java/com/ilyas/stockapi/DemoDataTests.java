@@ -176,11 +176,7 @@ class DemoDataTests {
 
 	@Test
 	void demoCashierCanLogInAndSeeTheShopButNotChangeStock() throws Exception {
-		String json = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"username\":\"demo\",\"password\":\"demo-test-password\"}"))
-				.andExpect(status().isOk())
-				.andReturn().getResponse().getContentAsString();
-		String token = "Bearer " + JsonPath.read(json, "$.accessToken");
+		String token = demoCashierToken();
 
 		// Sales took stock out, so a few products are low: something to show on the low-stock list
 		mockMvc.perform(get("/api/products/low-stock").header("Authorization", token))
@@ -191,6 +187,28 @@ class DemoDataTests {
 		mockMvc.perform(post("/api/products/1/restock").header("Authorization", token)
 						.contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":5}"))
 				.andExpect(status().isForbidden());
+	}
+
+	// The demo login is in the README for every visitor: one of them changing its password would lock
+	// everybody else out of the live demo
+	@Test
+	void theSharedDemoPasswordCantBeChanged() throws Exception {
+		mockMvc.perform(post("/api/auth/password").header("Authorization", demoCashierToken())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"currentPassword\":\"demo-test-password\",\"newPassword\":\"taken-over-password\"}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.error").value("The demo account's password can't be changed: every visitor uses it"));
+
+		// The password from the README still works
+		demoCashierToken();
+	}
+
+	private String demoCashierToken() throws Exception {
+		String json = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"username\":\"demo\",\"password\":\"demo-test-password\"}"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		return "Bearer " + JsonPath.read(json, "$.accessToken");
 	}
 
 	// Sales are spread over the last 30 days, and the history holds a restock and a correction,

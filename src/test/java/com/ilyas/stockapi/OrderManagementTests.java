@@ -3,6 +3,7 @@ package com.ilyas.stockapi;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -117,6 +118,38 @@ class OrderManagementTests {
 				.andExpect(jsonPath("$.content[0].createdBy").value("sara"));
 		// Cancelled once: a second cancel is refused, the stock isn't put back twice
 		changeStatus(id, "CANCELLED", null).andExpect(status().isConflict());
+		mockMvc.perform(get("/api/products/" + cable)).andExpect(jsonPath("$.quantity").value(50));
+	}
+
+	// An online order changes only through its status. Deleting a line of a cancelled order would put
+	// its stock back a second time (the cancel already did), showing products that don't exist
+	@Test
+	@WithMockUser(roles = "ADMIN")
+	void aLineOfAnOnlineOrderCantBeDeleted() throws Exception {
+		long id = order("Imane Alaoui", "0611223344", 2);
+		changeStatus(id, "CANCELLED", null);
+		Sale sale = saleRepository.findById(id).orElseThrow();
+		long line = sale.getItems().get(0).getId();
+
+		mockMvc.perform(delete("/api/sale-items/" + line))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.error").value("Online order " + sale.getOrderNumber()
+						+ " can't be changed line by line: change its status instead"));
+
+		// Back to 50 by the cancel, and not 52
+		mockMvc.perform(get("/api/products/" + cable)).andExpect(jsonPath("$.quantity").value(50));
+	}
+
+	// A line added to a cancelled order would take stock out that no status change ever puts back
+	@Test
+	void aLineCantBeAddedToAnOnlineOrder() throws Exception {
+		long id = order("Imane Alaoui", "0611223344", 2);
+		changeStatus(id, "CANCELLED", null);
+
+		mockMvc.perform(post("/api/sale-items").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"saleId\":" + id + ",\"productId\":" + cable + ",\"quantity\":1}"))
+				.andExpect(status().isConflict());
+
 		mockMvc.perform(get("/api/products/" + cable)).andExpect(jsonPath("$.quantity").value(50));
 	}
 

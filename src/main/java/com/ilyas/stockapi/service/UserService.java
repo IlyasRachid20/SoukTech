@@ -1,5 +1,6 @@
 package com.ilyas.stockapi.service;
 
+import com.ilyas.stockapi.demo.DemoDataLoader;
 import com.ilyas.stockapi.dto.ChangePasswordRequest;
 import com.ilyas.stockapi.dto.UserRequest;
 import com.ilyas.stockapi.dto.UserResponse;
@@ -8,6 +9,7 @@ import com.ilyas.stockapi.exception.InvalidFieldException;
 import com.ilyas.stockapi.exception.ConflictException;
 import com.ilyas.stockapi.exception.NotFoundException;
 import com.ilyas.stockapi.repository.AppUserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,10 +22,22 @@ public class UserService {
 
     private final AppUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final boolean demoEnabled;
 
-    public UserService(AppUserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(AppUserRepository userRepository, PasswordEncoder passwordEncoder,
+                       @Value("${app.demo.enabled:false}") boolean demoEnabled) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.demoEnabled = demoEnabled;
+    }
+
+    // On the public demo, every visitor logs in with the cashier account given in the README: one of
+    // them changing its password would lock everybody else out. Called before the attempt is counted
+    // (see AuthController), so refused changes don't add up to a login lockout of that account.
+    public void refuseSharedDemoAccount(String username) {
+        if (demoEnabled && DemoDataLoader.CASHIER_USERNAME.equals(username)) {
+            throw new ConflictException("error.user.demoPasswordLocked");
+        }
     }
 
     public Page<UserResponse> find(Pageable pageable) {
