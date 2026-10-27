@@ -75,6 +75,9 @@ import java.util.function.Supplier;
 @Order(2) // after AdminAccountInitializer
 public class DemoDataLoader implements ApplicationRunner {
 
+    /** The shared cashier account of the public demo, whose password is given in the README. */
+    public static final String CASHIER_USERNAME = "demo";
+
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
     private static final int DAYS = 30;
 
@@ -143,8 +146,8 @@ public class DemoDataLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (demoPassword != null && !demoPassword.isBlank() && !userRepository.existsByUsername("demo")) {
-            userService.create(new UserRequest("demo", demoPassword, Role.CASHIER));
+        if (demoPassword != null && !demoPassword.isBlank() && !userRepository.existsByUsername(CASHIER_USERNAME)) {
+            userService.create(new UserRequest(CASHIER_USERNAME, demoPassword, Role.CASHIER));
             log.info("Demo mode: created the 'demo' cashier account");
         }
         if (productRepository.count() > 0) {

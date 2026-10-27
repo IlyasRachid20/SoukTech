@@ -122,6 +122,7 @@ public class SaleService {
     public SaleItemResponse addItem(SaleItemRequest request) {
         Sale sale = saleRepository.findById(request.saleId())
                 .orElseThrow(() -> new BadRequestException("error.sale.unknown", String.valueOf(request.saleId())));
+        refuseOnlineOrder(sale);
         return SaleItemResponse.from(sell(sale, request.productId(), request.quantity(), request.unitPrice()));
     }
 
@@ -160,9 +161,19 @@ public class SaleService {
     @Transactional
     public void removeItem(Long itemId) {
         SaleItem item = saleItemRepository.findById(itemId).orElseThrow(NotFoundException::new);
+        refuseOnlineOrder(item.getSale());
         returnToStock(item);
         item.getSale().getItems().remove(item);
         saleItemRepository.delete(item);
+    }
+
+    // An online order's lines change only through its status (see OrderManagementService): a cancel
+    // or a return already puts the stock back, so removing a line afterwards would count it twice,
+    // and a line added to a cancelled order would take stock out that nothing ever returns
+    private static void refuseOnlineOrder(Sale sale) {
+        if (sale.getChannel() == SaleChannel.ONLINE) {
+            throw new ConflictException("error.sale.onlineOrderLines", sale.getOrderNumber());
+        }
     }
 
     private void returnToStock(SaleItem item) {

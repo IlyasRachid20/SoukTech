@@ -59,6 +59,7 @@ public class AuthController {
     @PostMapping("/password")
     public LoginResponse changePassword(@Valid @RequestBody ChangePasswordRequest request,
             Authentication authentication, HttpServletRequest http) {
+        userService.refuseSharedDemoAccount(authentication.getName());
         LoginAttemptLimiter.Attempt attempt = loginLimiter.begin(authentication.getName(), http.getRemoteAddr());
         userService.changeOwnPassword(authentication.getName(), request);
         loginLimiter.succeeded(attempt);
