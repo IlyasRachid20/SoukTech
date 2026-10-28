@@ -91,7 +91,7 @@ function StoreHeader() {
           </Group>
           <Group gap="sm" wrap="nowrap">
             <Box visibleFrom="sm" w={240}>{searchBox}</Box>
-            <Box visibleFrom="sm"><LanguageSwitch /></Box>
+            <LanguageSwitch />
             <Indicator label={cart.count} size={18} disabled={cart.count === 0} offset={4}>
               <ActionIcon variant="subtle" size="lg" radius="xl" color="dark" onClick={cart.openDrawer}
                 aria-label={t.shop.header.cart(cart.count)}>
@@ -108,7 +108,7 @@ function StoreHeader() {
           {links.map((link) => (
             <Anchor key={link.to} component={Link} to={link.to} onClick={menu.close} c="dark.7" fw={500}>{link.label}</Anchor>
           ))}
-          <LanguageSwitch />
+          <LanguageSwitch aligned />
         </Stack>
       </Drawer>
     </Box>
@@ -116,10 +116,10 @@ function StoreHeader() {
 }
 
 // Shows the other language, written in that language; the page reloads in it
-function LanguageSwitch() {
+function LanguageSwitch({ aligned = false }: { aligned?: boolean }) {
   const other = t.shop.header.language
   return (
-    <Button variant="subtle" color="dark" size="compact-sm" lang={other.code} aria-label={other.switchTo}
+    <Button variant="subtle" color="dark" size="compact-sm" justify={aligned ? 'flex-start' : 'center'} px={aligned ? 0 : undefined} lang={other.code} aria-label={other.switchTo}
       onClick={() => switchLanguage(other.code as Language)}>
       {other.label}
     </Button>
