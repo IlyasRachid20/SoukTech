@@ -46,7 +46,7 @@ table,
 }
 
 /* Tablet (768-1199 px): the sidebar folds to an icon rail, names in tooltips */
-@media (min-width: 48em) and (max-width: 74.99em) {
+@media (min-width: 48em) and (max-width: 61.99em) {
   .ts-nav .mantine-NavLink-body,
   .ts-nav .mantine-NavLink-section[data-position='right'],
   .ts-nav-group-label {
@@ -137,4 +137,29 @@ kbd.ts-kbd {
   .ts-receipt-page { padding: 0; background: #fff; min-height: 0; }
   .ts-receipt { border: 0; width: 100%; padding: 0; }
   @page { margin: 4mm; }
+}
+
+/* Phone only: the shop's quick bar stays under the thumb; the page keeps room so it never hides the footer */
+.bottom-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 150;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fff;
+  border-top: 1px solid var(--mantine-color-gray-3);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  color: var(--mantine-color-dark-7);
+}
+.bottom-bar__item[aria-current='page'] { color: var(--mantine-color-brand-6); }
+@media (max-width: 61.99em) {
+  .store-frame { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }

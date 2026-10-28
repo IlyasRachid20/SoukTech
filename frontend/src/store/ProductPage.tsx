@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Anchor, Breadcrumbs, Button, Card, Container, Divider, Grid, Group, Image, NumberInput, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { useDocumentTitle } from '@mantine/hooks'
-import { IconCash, IconShoppingCartPlus, IconTruckDelivery } from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconCash, IconShoppingCartPlus, IconTruckDelivery } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
+import { formatMoney } from '../utils/format'
 import { t } from '../i18n'
 import { paths } from '../paths'
-import { SHOP } from '../shop'
+import { SHOP, whatsappLink } from '../shop'
 import { useCart } from './cart/useCart'
 import { ProductGrid } from './ProductCard'
 import { AvailabilityText, ProductPicture, ReductionBadge, StorePrice } from './ProductBits'
@@ -98,6 +99,12 @@ function ProductDetails({ product }: { product: ShopProductDetail }) {
                 {soldOut ? t.shop.product.outOfStock : t.shop.product.addToCart}
               </Button>
             </Group>
+
+            <Button component="a" variant="light" color="green" size="md" leftSection={<IconBrandWhatsapp size={20} />}
+              href={whatsappLink(t.shop.product.whatsappMessage(product.name, formatMoney(product.price), window.location.href))}
+              target="_blank" rel="noopener noreferrer">
+              {t.shop.product.orderOnWhatsapp}
+            </Button>
 
             <Card withBorder radius="md" bg="gray.0">
               <Stack gap={6}>

@@ -1,12 +1,12 @@
 import { Suspense, useState } from 'react'
-import { ActionIcon, Anchor, Box, Burger, Center, Container, Drawer, Group, Indicator, Loader, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
+import { ActionIcon, Anchor, Box, Burger, Center, Container, Drawer, Group, Indicator, Loader, SimpleGrid, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconCash, IconMail, IconSearch, IconShoppingCart, IconTruckDelivery } from '@tabler/icons-react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { IconBrandWhatsapp, IconBuildingStore, IconCash, IconHome, IconMail, IconSearch, IconShoppingCart, IconTruckDelivery } from '@tabler/icons-react'
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { Logo } from '../components/Logo'
 import { t } from '../i18n'
 import { paths } from '../paths'
-import { SHOP } from '../shop'
+import { SHOP, whatsappLink } from '../shop'
 import { CartProvider } from './cart/CartProvider'
 import { useCart } from './cart/useCart'
 import { CartDrawer } from './CartDrawer'
@@ -19,7 +19,7 @@ const YEAR = new Date().getFullYear()
 export function StoreLayout() {
   return (
     <CartProvider>
-      <Box bg={STORE_BACKGROUND} mih="100vh" style={{ display: 'flex', flexDirection: 'column' }}>
+      <Box bg={STORE_BACKGROUND} mih="100vh" style={{ display: 'flex', flexDirection: 'column' }} className="store-frame">
         <Box bg="#0f1b33" c="white" py={8}>
           <Container size="lg">
             <Group justify="space-between" gap="xs">
@@ -36,6 +36,9 @@ export function StoreLayout() {
           </Suspense>
         </Box>
         <StoreFooter />
+        <BottomBar />
+        {/* A new page opens at its top, not where the previous one was scrolled */}
+        <ScrollRestoration />
         <CartDrawer />
       </Box>
     </CartProvider>
@@ -143,6 +146,31 @@ function StoreFooter() {
           {t.shop.footer.demo(YEAR, SHOP.name)}
         </Text>
       </Container>
+    </Box>
+  )
+}
+
+// Phone only: the four things a visitor needs, always under the thumb
+function BottomBar() {
+  const cart = useCart()
+  const { pathname } = useLocation()
+  const item = (icon: React.ReactNode, label: string, props: Record<string, unknown>, current = false) => (
+    <UnstyledButton {...props} className="bottom-bar__item" aria-current={current ? 'page' : undefined}>
+      <Box h={24} style={{ display: 'flex', alignItems: 'center' }}>{icon}</Box>
+      <Text size="xs" fw={500}>{label}</Text>
+    </UnstyledButton>
+  )
+  return (
+    <Box component="nav" hiddenFrom="md" className="bottom-bar" aria-label={t.shop.header.bottomNav}>
+      {item(<IconHome size={22} />, t.shop.header.home, { component: Link, to: paths.shop.home }, pathname === paths.shop.home)}
+      {item(<IconBuildingStore size={22} />, t.shop.header.shop, { component: Link, to: paths.shop.catalog }, pathname === paths.shop.catalog)}
+      {item(<IconBrandWhatsapp size={22} />, t.shop.header.whatsappShort, {
+        component: 'a', href: whatsappLink(t.shop.header.whatsappHello(SHOP.name)), target: '_blank', rel: 'noopener noreferrer',
+      })}
+      {item(
+        <Indicator label={cart.count} size={16} disabled={cart.count === 0} offset={2}><IconShoppingCart size={22} /></Indicator>,
+        t.shop.header.cartShort, { component: 'button', type: 'button', onClick: cart.openDrawer },
+      )}
     </Box>
   )
 }

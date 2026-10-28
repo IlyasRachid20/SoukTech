@@ -109,6 +109,21 @@ describe('online shop', () => {
     expect(savedCart()).toMatchObject([{ productId: 1, quantity: 2 }])
   })
 
+  it('offers to order a product on WhatsApp, with the product already in the message', async () => {
+    mockApi({
+      ...shopApi,
+      'GET /api/shop/products/1': [200, { ...galaxy, slug: 'galaxy-s26', description: null, images: [] }],
+    })
+    renderApp('/p/1-galaxy-s26')
+
+    const link = await screen.findByRole('link', { name: 'Commander par WhatsApp' })
+    const url = new URL(link.getAttribute('href')!)
+    expect(url.origin + url.pathname).toBe('https://wa.me/212600000000')
+    expect(url.searchParams.get('text')).toContain('Galaxy S26')
+    // The phone's quick bar has the shop's number too
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', expect.stringContaining('https://wa.me/'))
+  })
+
   it("checks the cart against the shop's latest prices and stock", async () => {
     localStorage.setItem(CART_KEY, JSON.stringify([
       { productId: 1, quantity: 1, name: 'Galaxy S26', slug: 'galaxy-s26', price: 9999, imageUrl: null, maxQuantity: 10 },
