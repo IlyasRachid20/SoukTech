@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react'
-import { ActionIcon, Anchor, Box, Burger, Center, Container, Drawer, Group, Indicator, Loader, SimpleGrid, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Anchor, Box, Burger, Container, Drawer, Group, Indicator, SimpleGrid, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBrandWhatsapp, IconBuildingStore, IconCash, IconHome, IconMail, IconSearch, IconShoppingCart } from '@tabler/icons-react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
@@ -11,6 +11,7 @@ import { CartProvider } from './cart/CartProvider'
 import { useCart } from './cart/useCart'
 import { CartDrawer } from './CartDrawer'
 import { useShopCategories } from './queries'
+import { PageSkeleton } from './Skeletons'
 
 const STORE_BACKGROUND = '#f5f8fd'
 const YEAR = new Date().getFullYear()
@@ -28,7 +29,7 @@ export function StoreLayout() {
         </Box>
         <StoreHeader />
         <Box component="main" style={{ flex: 1 }}>
-          <Suspense fallback={<Center py={80}><Loader /></Center>}>
+          <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>
         </Box>

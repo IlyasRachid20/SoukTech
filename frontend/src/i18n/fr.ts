@@ -385,6 +385,7 @@ export const fr = {
   // The online shop, for customers
   shop: {
     tagline: 'Téléphones et accessoires',
+    loading: 'Chargement…',
     infoBar: {
       welcome: (name: string, tagline: string) => `Bienvenue chez ${name} : ${tagline.toLowerCase()}`,
     },

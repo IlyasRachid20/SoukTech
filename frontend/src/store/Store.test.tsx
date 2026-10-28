@@ -44,6 +44,25 @@ describe('online shop', () => {
     expect(calls.every((c) => c.url.startsWith('/api/shop/') && c.auth === null)).toBe(true)
   })
 
+  it('shows the shape of the page while it loads, then the page', async () => {
+    // A server that never answers: the page keeps showing its loading state
+    globalThis.fetch = (() => new Promise(() => {})) as typeof fetch
+    for (const url of ['/', '/boutique', '/p/1-galaxy-s26']) {
+      const { unmount } = renderApp(url)
+      expect(await screen.findByRole('status')).toHaveTextContent('Chargement…')
+      // No spinner: grey boxes in the shape of the content
+      expect(document.querySelector('.mantine-Loader-root')).toBeNull()
+      expect(document.querySelectorAll('.mantine-Skeleton-root').length).toBeGreaterThan(3)
+      unmount()
+    }
+
+    // And the real content takes its place when the data arrives
+    mockApi(shopApi)
+    renderApp('/')
+    expect(await screen.findByText('Galaxy S26')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('adds a product to the cart, and keeps the cart after a reload', async () => {
     mockApi(shopApi)
     const { unmount } = renderApp('/')

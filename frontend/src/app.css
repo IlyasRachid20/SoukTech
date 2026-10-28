@@ -243,6 +243,7 @@ kbd.ts-kbd {
   .store-frame .mantine-Input-input { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mantine-Skeleton-root::after { animation: none !important; }
   .shop-card,
   .shop-cat,
   .shop-card .mantine-Image-root,
