@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Center, Paper, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
+import { Alert, Button, Center, Group, Paper, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
@@ -52,8 +52,8 @@ export function LoginPage() {
         <form onSubmit={submit}>
           <Stack>
             <div>
-              <Logo subtitle={t.login.staffArea} />
-              <Text c="dimmed" size="sm" mt="md">{t.login.intro}</Text>
+              <Group justify="center"><Logo subtitle={t.login.staffArea} /></Group>
+              <Text c="dimmed" size="sm" mt="md" ta="center">{t.login.intro}</Text>
             </div>
             {error && <Alert color="red">{error}</Alert>}
             <TextInput label={t.login.username} autoComplete="username" {...form.getInputProps('username')} />

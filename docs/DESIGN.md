@@ -31,6 +31,19 @@ All text pairs checked against WCAG 2.2 AA (ratio on white unless noted).
 
 Rules: cobalt never shows stock state; every stock state has a word and a dot, never colour alone; no dark mode in v1.
 
+## Logo
+
+The mark is an **S and a T that make a shopping cart** (two wheels), with a circuit trailing from the top: the shop, and the tech. It was drawn by the client, traced to vector (`frontend/src/components/LogoMark.tsx`) and recoloured with this palette: the S in cobalt, the T and the wheels in graphite, the circuit in a lighter cobalt. The name is set in IBM Plex Sans bold: "Souk" in ink, "Tech" in cobalt.
+
+| Use | Version |
+|---|---|
+| Header, login, till bar | Compact mark (no circuit nodes) next to the name; on graphite, the light variant (`inverse`) |
+| App icon, favicon (`public/favicon.svg`) | Compact mark, white and light cobalt, on the cobalt tile |
+| Ticket de caisse | Compact mark in one flat colour, with the name set larger than the mark is wide |
+| Large (print, hero, social) | Full mark, with the three circuit nodes |
+
+Rules: below about 48 px high, always the compact mark (the nodes blur). Never the original orange and cyan gradients: orange is the "stock bas" colour, and the till and receipts must work in one colour. A stacked logo sets the name at least as wide as the mark. The mark has not been checked against existing logos: do a trademark search (OMPIC, TMView) before launch.
+
 ## Type
 
 - **IBM Plex Sans** (UI), **IBM Plex Sans Arabic** (RTL, same design family), **IBM Plex Mono** (SKU, barcodes, order and ticket numbers, the printed ticket).
