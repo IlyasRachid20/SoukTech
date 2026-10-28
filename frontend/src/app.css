@@ -123,7 +123,9 @@ kbd.ts-kbd {
 .ts-receipt-page { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px; min-height: 100vh; background: var(--mantine-color-gray-0); }
 .ts-receipt-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .ts-receipt { width: 302px; max-width: 100%; padding: 16px; background: #fff; color: #000; border: 1px solid var(--mantine-color-gray-3); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.4; }
-.ts-receipt h1 { margin: 0; font-size: 20px; text-align: center; }
+.ts-receipt-logo { display: flex; justify-content: center; margin-bottom: 4px; }
+/* The name is wider than the mark above it, as in a stacked logo */
+.ts-receipt h1 { margin: 0; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; text-align: center; }
 .ts-receipt p { margin: 8px 0; }
 .ts-receipt table { width: 100%; border-collapse: collapse; margin: 8px 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; }
 .ts-receipt td { padding: 4px 0; vertical-align: top; }

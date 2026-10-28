@@ -6,6 +6,7 @@ import { api } from '../api/client'
 import type { Sale } from '../api/types'
 import { t } from '../i18n'
 import { paths } from '../paths'
+import { LogoMark } from '../components/LogoMark'
 import { SHOP } from '../shop'
 import { formatDateTime, formatMoney } from '../utils/format'
 import { messageOf } from '../utils/notify'
@@ -27,6 +28,7 @@ export function ReceiptPage() {
         <Button component={Link} to={paths.admin.sales} variant="default">{t.receipt.back}</Button>
       </div>
       <article className="ts-receipt" aria-label={t.receipt.title(s.id)}>
+        <div className="ts-receipt-logo"><LogoMark tone="mono" compact height={46} /></div>
         <h1>{SHOP.name}</h1>
         <p className="ts-receipt-muted">{SHOP.email}</p>
         <p>
