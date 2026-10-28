@@ -28,6 +28,7 @@ export interface CartValue {
   closeDrawer: () => void
 }
 
+// The key keeps the shop's first name: renaming it would empty the carts visitors already filled
 export const CART_KEY = 'techsouk.cart'
 export const CartContext = createContext<CartValue | null>(null)
 
