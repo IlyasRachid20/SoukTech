@@ -25,7 +25,7 @@ import java.util.List;
 // orders paid cash on delivery
 @RestController
 @RequestMapping("/api/shop")
-@Tag(name = "Online shop", description = "Public catalog for the TechSouk website")
+@Tag(name = "Online shop", description = "Public catalog for the SoukTech website")
 @SecurityRequirements()
 public class ShopController {
 

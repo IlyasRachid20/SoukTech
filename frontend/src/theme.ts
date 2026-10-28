@@ -1,6 +1,6 @@
 import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core'
 
-// TechShop design system: the decisions and their contrast checks are in docs/DESIGN.md.
+// SoukTech design system: the decisions and their contrast checks are in docs/DESIGN.md.
 // Shade 6 is the one used for text and filled buttons; every one listed here passes WCAG AA.
 
 // Cobalt, the only accent: actions, links, focus. Named "brand" because the online shop

@@ -1,11 +1,9 @@
 // This file holds the route configuration, not components meant for hot reload
 /* oxlint-disable react/only-export-components */
-import { lazy } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { Center, Loader } from '@mantine/core'
 import { createBrowserRouter, Navigate, useLocation, useParams } from 'react-router'
 import { RequireAuth } from './auth/RequireAuth'
-import { AppLayout } from './layout/AppLayout'
-import { TillLayout } from './layout/TillLayout'
-import { LoginPage } from './pages/LoginPage'
 import { LEGACY_PATHS, paths } from './paths'
 import { StoreLayout } from './store/StoreLayout'
 
@@ -21,7 +19,10 @@ const OrderPage = lazy(() => import('./store/OrderPage').then((m) => ({ default:
 const TrackPage = lazy(() => import('./store/OrderPage').then((m) => ({ default: m.TrackPage })))
 const StoreNotFoundPage = lazy(() => import('./store/StoreNotFoundPage').then((m) => ({ default: m.StoreNotFoundPage })))
 
-// The staff area
+// The staff area: its frames and login page too, so a shop visitor never downloads them
+const AppLayout = lazy(() => import('./layout/AppLayout').then((m) => ({ default: m.AppLayout })))
+const TillLayout = lazy(() => import('./layout/TillLayout').then((m) => ({ default: m.TillLayout })))
+const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const ProductsPage = lazy(() => import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage })))
 const StockHistoryPage = lazy(() => import('./pages/StockHistoryPage').then((m) => ({ default: m.StockHistoryPage })))
@@ -33,6 +34,10 @@ const CustomersPage = lazy(() => import('./pages/CustomersPage').then((m) => ({ 
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })))
 const ReceiptPage = lazy(() => import('./pages/ReceiptPage').then((m) => ({ default: m.ReceiptPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
+
+const Waiting = ({ children }: { children: ReactNode }) => (
+  <Suspense fallback={<Center mih="60vh"><Loader /></Center>}>{children}</Suspense>
+)
 
 // An old (English) address: the same page at its French address, query string kept
 function Moved({ to }: { to: string }) {
@@ -58,13 +63,13 @@ export const routes = [
       { path: '*', element: <StoreNotFoundPage /> },
     ],
   },
-  { path: paths.admin.login, element: <LoginPage /> },
+  { path: paths.admin.login, element: <Waiting><LoginPage /></Waiting> },
   // The till opens in focus mode, outside the back-office layout
   {
     path: paths.admin.till,
     element: (
       <RequireAuth>
-        <TillLayout />
+        <Waiting><TillLayout /></Waiting>
       </RequireAuth>
     ),
     children: [{ index: true, element: <NewSalePage /> }],
@@ -75,7 +80,7 @@ export const routes = [
     path: '/admin',
     element: (
       <RequireAuth>
-        <AppLayout />
+        <Waiting><AppLayout /></Waiting>
       </RequireAuth>
     ),
     children: [

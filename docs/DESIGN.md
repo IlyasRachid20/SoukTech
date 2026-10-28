@@ -1,4 +1,4 @@
-# TechShop design system
+# SoukTech design system
 
 Status: **approved 19 Oct 2026**. Step 2a (theme, fonts, sidebar, till shell) is built; labels stay in English until step 2b. The illustrated brief (palette, type specimens, screen sketches, states, page inventory) is kept privately, outside this repository. This file keeps the decisions the code must follow.
 
@@ -76,6 +76,6 @@ A neutral, brandable shop for clients without a designer: the client's name, log
 
 ## Open decisions
 
-1. The product's selling name ("TechShop" is a working name): check domain and trademark first.
-2. `DH` or `MAD` on screen.
+1. The selling name is **SoukTech** (chosen 28 Oct 2026; no Moroccan business of that name found in a web search). Still to do before launch: OMPIC preliminary search, TMView, the `.ma` domain, and the Arabic spelling.
+2. ~~`DH` or `MAD` on screen~~ Decided: `DH` on screen and tickets, `MAD` in exports and the API.
 3. One stock per shop (v1) or stock per store, for clients with several stores.

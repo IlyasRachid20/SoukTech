@@ -25,7 +25,7 @@ The images in [`docs/screenshots/`](../docs/screenshots/) are taken by a script,
 BASE_URL=http://localhost:5173 ADMIN_PASSWORD=... node scripts/screenshots.mjs
 ```
 
-It drives the Edge or Chrome already installed on the machine through `playwright-core`, so no browser is downloaded.
+It drives the Edge or Chrome already installed on the machine through `playwright-core`, so no browser is downloaded (`BROWSER=chrome` for Chrome, or `BROWSER_PATH=/path/to/chromium` for any other Chromium). The pictures are taken in French, at desktop width, plus one at phone width.
 
 The demo shop's product pictures are drawn as SVG in [`scripts/demo-pictures.html`](scripts/demo-pictures.html) (no photos, no brand logos) and rendered to `src/main/resources/demo/pictures/` with `node scripts/demo-pictures.mjs`.
 

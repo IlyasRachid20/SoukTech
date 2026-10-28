@@ -1,4 +1,4 @@
-# TechSouk: online shop and back-office
+# SoukTech: online shop and back-office
 
 [![CI](https://github.com/IlyasRachid20/stock-api/actions/workflows/ci.yml/badge.svg)](https://github.com/IlyasRachid20/stock-api/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
@@ -11,13 +11,15 @@ A complete shop for **phones and accessories**: customers browse it on the **web
 
 The repository is still called `stock-api`: the project started as the API behind the back-office.
 
-![The TechSouk online shop: categories, deals and best sellers](docs/screenshots/shop-home.png)
+![The SoukTech online shop: categories, deals and best sellers](docs/screenshots/shop-home.png)
 
 | Product page | Back-office dashboard |
 |---|---|
 | ![Product page: pictures, price drop, availability, add to cart](docs/screenshots/shop-product.png) | ![Dashboard: revenue, sales per day, best sellers, revenue by category, low stock](docs/screenshots/dashboard.png) |
 | **New sale at the counter** | **Stock history** |
 | ![New sale: customer, products with pictures, live total](docs/screenshots/new-sale.png) | ![Stock history: every change with who and when](docs/screenshots/stock-history.png) |
+| **The shop on a phone** | |
+| ![Product page on a phone: price and add button above a quick bar with home, shop, WhatsApp and cart](docs/screenshots/shop-product-phone.png) | |
 
 ## What I built, and why
 
@@ -336,9 +338,9 @@ The `frontend/` folder holds one React + TypeScript app with two parts. The inte
 
 **The online shop** at `/`, for everyone (no account):
 
-- **Home:** categories with a picture, deals (recent price drops, struck through) and best sellers of the month.
+- **Home:** deals first (recent price drops, struck through, in their own band), categories with a picture, and the month's best sellers that are still in stock.
 - **Shop:** all products or one category, search, sorting by name, price or newest; everything is in the address (`/boutique?category=phones&sort=price,asc`).
-- **Product page** at a readable address (`/p/1-galaxy-s26`): pictures, price, availability ("only 2 left"), quantity, description, more products of the category.
+- **Product page** at a readable address (`/p/1-galaxy-s26`): pictures, price, availability ("only 2 left"), quantity, description, more products of the category, and an **order on WhatsApp** button that opens the chat with the product, its price and its link already typed (the shop's number is in `frontend/src/shop.ts`). On a phone, the price and the add button stay pinned above a quick bar (home, shop, WhatsApp, cart).
 - **Cart** (`/panier`): kept in the browser, checked against the latest prices and stock when it's opened; a product that left the shop is flagged. Shows the delivery fee and how much more makes delivery free.
 - **Checkout** (`/commande`): name, phone, city, address, note; no account and no card: the customer pays cash on delivery. The confirmation page gives the order number.
 - **Order tracking** (`/suivi`): order number + the phone used, then the order's steps (received, confirmed, on its way, delivered).
@@ -346,7 +348,7 @@ The `frontend/` folder holds one React + TypeScript app with two parts. The inte
 **The back-office** at `/admin`, for the staff (login):
 
 - **Login** with the API's JWT; the session ends when the token expires, or at once when the account is deleted or its password changed elsewhere. **Change my password** (key icon in the top bar) keeps the current session and logs out the other devices.
-- **Dashboard:** revenue, sales, items sold and average sale for 7, 30 or 90 days, a revenue-per-day chart, the online part of the revenue, best sellers, revenue by category, CSV export (admins), and the low-stock list (everyone).
+- **Dashboard:** revenue, profit, sales, items sold and average sale for 7, 30 or 90 days, each compared with the period just before (arrow, sign and colour), a revenue-per-day bar chart, the online part of the revenue, best sellers, revenue by category, CSV export (admins), and the low-stock list (everyone).
 - **New sale (the till):** opens full screen, without the menu. Add products (price and stock shown on each line), adjust quantities, pick the customer, complete the sale in one request. **F2** goes back to the product search and **F9** completes the sale, even while typing. Leaving the till with a sale in progress asks first, and so does closing the tab.
 - **Sales:** list with totals, where each sale was made (counter or online, with the order's status), details of each sale, cancelling a counter sale puts its items back in stock (admins).
 - **Online orders:** tabs by step (to confirm, confirmed, shipped, delivered, cancelled, returned) with counts, search by number, name or phone; each order shows the address, a phone link, the lines, the history (who, when, note) and buttons for the next steps. The menu shows how many orders wait for a call.
