@@ -479,6 +479,7 @@ export const fr = {
       items: (count: number) => `Articles (${count})`,
       removeUnavailable: 'Retirez les produits qui ne sont plus disponibles pour continuer.',
       checkout: 'Commander',
+      checkoutNamed: (total: string) => `Commander, total ${total}`,
       payOnDelivery: 'Vous payez en espèces à la réception du colis.',
       delivery: 'Livraison',
       free: 'Offerte',
@@ -504,6 +505,8 @@ export const fr = {
       toPay: 'À payer à la livraison',
       notPlaced: "La commande n'a pas été passée",
       place: 'Passer la commande',
+      placeShort: 'Commander',
+      placeNamed: (total: string) => `Passer la commande, total ${total}`,
       nothingNow: 'Paiement à la livraison : rien à payer maintenant.',
     },
     order: {

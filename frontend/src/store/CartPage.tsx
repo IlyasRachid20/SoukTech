@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ActionIcon, Alert, Anchor, Button, Card, Container, Divider, Grid, Group, NumberInput, Stack, Text, Title } from '@mantine/core'
+import { ActionIcon, Alert, Anchor, Box, Button, Card, Container, Divider, Grid, Group, NumberInput, Stack, Text, Title } from '@mantine/core'
 import { useDocumentTitle } from '@mantine/hooks'
 import { IconShoppingBag, IconTrash } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -75,11 +75,11 @@ export function CartPage() {
                           ? <AvailabilityText availability={product.availability} onlyLeft={product.onlyLeft} />
                           : latest.data && <Text size="sm" c="red.7">{t.shop.cart.unavailable}</Text>}
                         <Group gap="xs">
-                          <NumberInput size="xs" w={90} min={1} max={Math.max(line.maxQuantity, 1)} value={line.quantity}
+                          <NumberInput size="sm" w={100} min={1} max={Math.max(line.maxQuantity, 1)} value={line.quantity}
                             allowDecimal={false} clampBehavior="strict" aria-label={t.shop.cart.quantityOf(line.name)}
                             onChange={(value) => cart.setQuantity(line.productId, Number(value) || 1)} />
-                          <ActionIcon variant="subtle" color="red" aria-label={t.shop.cart.remove(line.name)} onClick={() => cart.remove(line.productId)}>
-                            <IconTrash size={16} />
+                          <ActionIcon variant="subtle" color="red" size={36} aria-label={t.shop.cart.remove(line.name)} onClick={() => cart.remove(line.productId)}>
+                            <IconTrash size={18} />
                           </ActionIcon>
                         </Group>
                       </Stack>
@@ -121,6 +121,16 @@ export function CartPage() {
           </Card>
         </Grid.Col>
       </Grid>
+
+      {/* Phone: the total and the next step stay in view while going through the lines */}
+      <Box hiddenFrom="md" h={64} aria-hidden />
+      <Box hiddenFrom="md" className="buy-bar buy-bar--flush">
+        <Text fw={800} fz="lg">{formatMoney(cart.subtotal + (info.data ? deliveryFeeFor(cart.subtotal, info.data) : 0))}</Text>
+        <Button component={Link} to={paths.shop.checkout} disabled={unavailable.length > 0 || latest.isPending}
+          aria-label={t.shop.cart.checkoutNamed(formatMoney(cart.subtotal + (info.data ? deliveryFeeFor(cart.subtotal, info.data) : 0)))}>
+          {t.shop.cart.checkout}
+        </Button>
+      </Box>
     </Container>
   )
 }

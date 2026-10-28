@@ -147,6 +147,24 @@ describe('online shop', () => {
     expect(screen.queryByText("N'est plus disponible")).not.toBeInTheDocument()
   })
 
+  it('pins the total and the next step on a phone, instead of the quick bar', async () => {
+    localStorage.setItem(CART_KEY, JSON.stringify([
+      { productId: 8, quantity: 1, name: 'Phone Case', slug: 'phone-case', price: 129, imageUrl: null, maxQuantity: 2 },
+    ]))
+    mockApi({ ...shopApi, 'GET /api/shop/products': [200, page([phoneCase])], 'GET /api/shop/info': [200, { currency: 'MAD', deliveryFee: 30, freeDeliveryFrom: 500 }] })
+    const { router } = renderApp('/panier')
+
+    // 129 + 30 delivery
+    const pinned = await screen.findByRole('link', { name: /^Commander, total 159,00\sDH$/ })
+    expect(pinned).toHaveAttribute('href', '/commande')
+    expect(screen.queryByRole('navigation', { name: 'Navigation rapide' })).not.toBeInTheDocument()
+
+    await userEvent.click(pinned)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/commande'))
+    expect(await screen.findByRole('button', { name: /^Passer la commande, total 159,00\sDH$/ })).toHaveAttribute('form', 'checkout-form')
+    expect(screen.queryByRole('navigation', { name: 'Navigation rapide' })).not.toBeInTheDocument()
+  })
+
   it('places an order paid cash on delivery, shows the confirmation and empties the cart', async () => {
     localStorage.setItem(CART_KEY, JSON.stringify([
       { productId: 8, quantity: 2, name: 'Phone Case', slug: 'phone-case', price: 129, imageUrl: null, maxQuantity: 2 },
@@ -167,7 +185,8 @@ describe('online shop', () => {
 
     // 258 DH of products: delivery is paid, and the page says how much more makes it free
     expect(await screen.findByText(/encore 242,00\sDH/)).toBeInTheDocument()
-    expect(screen.getByText(/288,00\sDH/)).toBeInTheDocument()
+    // The total is in the summary, and again in the bar pinned on a phone
+    expect(screen.getAllByText(/288,00\sDH/)).toHaveLength(2)
     await userEvent.type(screen.getByLabelText('Nom complet'), 'Sara El Idrissi')
     await userEvent.type(screen.getByLabelText(/^Téléphone/), '06 12 34 56 78')
     await userEvent.type(screen.getByLabelText('Ville'), 'Casablanca')

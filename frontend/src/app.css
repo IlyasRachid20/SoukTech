@@ -231,6 +231,15 @@ kbd.ts-kbd {
   border-top: 1px solid var(--mantine-color-gray-3);
   box-shadow: 0 -6px 20px -10px rgb(21 25 34 / 0.2);
 }
+/* Cart and checkout, phone only: the total and the next step stay in reach, without the quick bar */
+.buy-bar--flush {
+  inset-block-end: 0;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+/* iOS zooms into any field under 16 px when it takes the focus */
+@media (max-width: 61.99em) {
+  .store-frame .mantine-Input-input { font-size: 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .shop-card,
   .shop-cat,

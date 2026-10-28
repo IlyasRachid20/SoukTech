@@ -31,10 +31,10 @@ export function CartDrawer() {
                 <Text fw={600} size="sm" lineClamp={2}>{line.name}</Text>
                 <Text size="sm" c="dimmed">{formatMoney(line.price)}</Text>
                 <Group gap="xs">
-                  <NumberInput size="xs" w={80} min={1} max={line.maxQuantity} value={line.quantity} allowDecimal={false}
+                  <NumberInput size="sm" w={96} min={1} max={line.maxQuantity} value={line.quantity} allowDecimal={false}
                     clampBehavior="strict" aria-label={t.shop.cart.quantityOf(line.name)}
                     onChange={(value) => cart.setQuantity(line.productId, Number(value) || 1)} />
-                  <ActionIcon variant="subtle" color="red" aria-label={t.shop.cart.remove(line.name)} onClick={() => cart.remove(line.productId)}>
+                  <ActionIcon variant="subtle" color="red" size={36} aria-label={t.shop.cart.remove(line.name)} onClick={() => cart.remove(line.productId)}>
                     <IconTrash size={16} />
                   </ActionIcon>
                 </Group>

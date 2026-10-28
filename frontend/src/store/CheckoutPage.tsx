@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Card, Container, Divider, Grid, Group, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Alert, Box, Button, Card, Container, Divider, Grid, Group, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDocumentTitle } from '@mantine/hooks'
 import { IconCash } from '@tabler/icons-react'
@@ -59,7 +59,7 @@ export function CheckoutPage() {
   return (
     <Container size="lg" pt="xl">
       <Title order={1} fz={30} mb="lg">{t.shop.checkout.title}</Title>
-      <form onSubmit={form.onSubmit((values) => placeOrder.mutate(values))}>
+      <form id="checkout-form" onSubmit={form.onSubmit((values) => placeOrder.mutate(values))}>
         <Grid gap="xl">
           <Grid.Col span={{ base: 12, md: 7 }}>
             <Card withBorder radius="lg" p="lg">
@@ -107,6 +107,16 @@ export function CheckoutPage() {
           </Grid.Col>
         </Grid>
       </form>
+
+      {/* Phone: the total and the button stay in view, whichever field is being filled */}
+      <Box hiddenFrom="md" h={64} aria-hidden />
+      <Box hiddenFrom="md" className="buy-bar buy-bar--flush">
+        <Text fw={800} fz="lg">{formatMoney(cart.subtotal + deliveryFee)}</Text>
+        <Button type="submit" form="checkout-form" loading={placeOrder.isPending} leftSection={<IconCash size={18} />}
+          aria-label={t.shop.checkout.placeNamed(formatMoney(cart.subtotal + deliveryFee))}>
+          {t.shop.checkout.placeShort}
+        </Button>
+      </Box>
     </Container>
   )
 }
