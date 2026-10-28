@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert, Button, Card, Container, Divider, Group, Stack, Stepper, Text, TextInput, ThemeIcon, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { useDocumentTitle } from '@mantine/hooks'
+import { useDocumentTitle, useMediaQuery } from '@mantine/hooks'
 import { IconCircleCheck } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useLocation, useParams } from 'react-router'
@@ -86,6 +86,8 @@ const STEPS: OrderStatus[] = ['NEW', 'CONFIRMED', 'SHIPPED', 'DELIVERED']
 
 function OrderDetails({ order }: { order: OrderView }) {
   const ended = order.status === 'CANCELLED' || order.status === 'RETURNED'
+  // Four steps in a row don't fit a phone: they wrap in two rows, which reads as two separate lines
+  const narrow = useMediaQuery('(max-width: 36em)')
   const when = (status: OrderStatus) => order.history.find((step) => step.status === status)?.at
 
   return (
@@ -98,7 +100,7 @@ function OrderDetails({ order }: { order: OrderView }) {
         {ended ? (
           <Alert color="gray">{t.shop.order.ended(ORDER_STATUS_LABELS[order.status])}</Alert>
         ) : (
-          <Stepper active={STEPS.indexOf(order.status) + 1} size="sm" allowNextStepsSelect={false}>
+          <Stepper active={STEPS.indexOf(order.status) + 1} size="sm" allowNextStepsSelect={false} orientation={narrow ? 'vertical' : 'horizontal'}>
             {STEPS.map((status) => (
               <Stepper.Step key={status} label={ORDER_STATUS_LABELS[status]}
                 description={when(status) ? formatDateTime(when(status)!) : undefined} />

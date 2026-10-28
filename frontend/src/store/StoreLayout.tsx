@@ -151,6 +151,8 @@ function StoreFooter() {
 function BottomBar() {
   const cart = useCart()
   const { pathname } = useLocation()
+  // The cart and the checkout have their own pinned total and button: the bar would only compete with them
+  if (pathname === paths.shop.cart || pathname === paths.shop.checkout) return null
   const item = (icon: React.ReactNode, label: string, props: Record<string, unknown>, current = false) => (
     <UnstyledButton {...props} className="bottom-bar__item" aria-current={current ? 'page' : undefined}>
       <Box h={24} style={{ display: 'flex', alignItems: 'center' }}>{icon}</Box>
