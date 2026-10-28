@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Anchor, Breadcrumbs, Button, Card, Container, Divider, Grid, Group, Image, NumberInput, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Anchor, Box, Breadcrumbs, Button, Card, Container, Divider, Grid, Group, Image, NumberInput, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import { useDocumentTitle } from '@mantine/hooks'
-import { IconCash, IconShoppingCartPlus, IconTruckDelivery } from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconCash, IconShoppingCartPlus, IconTruckDelivery } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
+import { formatMoney } from '../utils/format'
 import { t } from '../i18n'
 import { paths } from '../paths'
-import { SHOP } from '../shop'
+import { SHOP, whatsappLink } from '../shop'
 import { useCart } from './cart/useCart'
 import { ProductGrid } from './ProductCard'
 import { AvailabilityText, ProductPicture, ReductionBadge, StorePrice } from './ProductBits'
@@ -66,7 +67,7 @@ function ProductDetails({ product }: { product: ShopProductDetail }) {
 
       <Grid gap={40}>
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <Card withBorder radius="lg" p={0} pos="relative" style={{ overflow: 'hidden' }}>
+          <Card withBorder radius="xl" p={0} pos="relative" style={{ overflow: 'hidden' }}>
             <ProductPicture url={main?.url ?? null} alt={product.name} ratio={1} fit="contain" />
             <ReductionBadge price={product.price} previousPrice={product.previousPrice} pos="absolute" top={16} left={16} />
           </Card>
@@ -99,10 +100,16 @@ function ProductDetails({ product }: { product: ShopProductDetail }) {
               </Button>
             </Group>
 
+            <Button component="a" variant="light" color="green" size="md" leftSection={<IconBrandWhatsapp size={20} />}
+              href={whatsappLink(t.shop.product.whatsappMessage(product.name, formatMoney(product.price), window.location.href))}
+              target="_blank" rel="noopener noreferrer">
+              {t.shop.product.orderOnWhatsapp}
+            </Button>
+
             <Card withBorder radius="md" bg="gray.0">
               <Stack gap={6}>
-                <Group gap="xs"><IconCash size={18} /><Text size="sm">{t.shop.product.payCash}</Text></Group>
-                <Group gap="xs"><IconTruckDelivery size={18} /><Text size="sm">{t.shop.product.delivery}</Text></Group>
+                <Group gap="xs" wrap="nowrap" align="flex-start"><IconCash size={18} style={{ flex: 'none', marginTop: 2 }} /><Text size="sm">{t.shop.product.payCash}</Text></Group>
+                <Group gap="xs" wrap="nowrap" align="flex-start"><IconTruckDelivery size={18} style={{ flex: 'none', marginTop: 2 }} /><Text size="sm">{t.shop.product.delivery}</Text></Group>
               </Stack>
             </Card>
 
@@ -117,6 +124,16 @@ function ProductDetails({ product }: { product: ShopProductDetail }) {
       </Grid>
 
       {product.category && <Related product={product} />}
+
+      {/* Phone: the price and the add button stay in reach while reading the description */}
+      <Box hiddenFrom="md" h={64} aria-hidden />
+      <Box hiddenFrom="md" className="buy-bar">
+        <StorePrice price={product.price} previousPrice={product.previousPrice} size="lg" />
+        <Button disabled={soldOut} leftSection={<IconShoppingCartPlus size={18} />} onClick={() => cart.add(product, Number(quantity) || 1)}
+          aria-label={t.shop.product.addNamed(product.name)}>
+          {soldOut ? t.shop.product.outOfStock : t.shop.product.add}
+        </Button>
+      </Box>
     </Stack>
   )
 }

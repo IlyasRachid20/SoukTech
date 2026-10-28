@@ -62,9 +62,14 @@ describe('online shop', () => {
 
   it("can't add a product that's out of stock, or more than the shop allows", async () => {
     mockApi(shopApi)
-    renderApp('/')
-
+    const { unmount } = renderApp('/boutique')
     expect(await screen.findByRole('button', { name: 'iPhone 17 est en rupture de stock' })).toBeDisabled()
+
+    unmount()
+    renderApp('/')
+    // A product nobody can buy isn't offered as a best seller
+    expect(await screen.findByRole('button', { name: 'Ajouter Phone Case au panier' })).toBeInTheDocument()
+    expect(screen.queryByText('iPhone 17')).not.toBeInTheDocument()
     for (let i = 0; i < 3; i++) {
       await userEvent.click(screen.getByRole('button', { name: 'Ajouter Phone Case au panier' }))
     }
@@ -107,6 +112,21 @@ describe('online shop', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Quantité' }), '2')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter au panier' }))
     expect(savedCart()).toMatchObject([{ productId: 1, quantity: 2 }])
+  })
+
+  it('offers to order a product on WhatsApp, with the product already in the message', async () => {
+    mockApi({
+      ...shopApi,
+      'GET /api/shop/products/1': [200, { ...galaxy, slug: 'galaxy-s26', description: null, images: [] }],
+    })
+    renderApp('/p/1-galaxy-s26')
+
+    const link = await screen.findByRole('link', { name: 'Commander par WhatsApp' })
+    const url = new URL(link.getAttribute('href')!)
+    expect(url.origin + url.pathname).toBe('https://wa.me/212600000000')
+    expect(url.searchParams.get('text')).toContain('Galaxy S26')
+    // The phone's quick bar has the shop's number too
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', expect.stringContaining('https://wa.me/'))
   })
 
   it("checks the cart against the shop's latest prices and stock", async () => {

@@ -35,3 +35,6 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver
 window.HTMLElement.prototype.scrollIntoView = () => {}
+
+// The shop scrolls to the top on each page change (ScrollRestoration); jsdom has no scrolling
+window.scrollTo = vi.fn()

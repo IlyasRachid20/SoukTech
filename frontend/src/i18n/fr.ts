@@ -383,9 +383,7 @@ export const fr = {
   shop: {
     tagline: 'Téléphones et accessoires',
     infoBar: {
-      cashOnDelivery: 'Paiement à la livraison',
       welcome: (name: string, tagline: string) => `Bienvenue chez ${name} : ${tagline.toLowerCase()}`,
-      delivery: 'Livraison partout au Maroc',
     },
     header: {
       home: 'Accueil',
@@ -398,6 +396,10 @@ export const fr = {
       searchButton: 'Rechercher',
       nav: 'Boutique',
       cart: (count: number) => `Panier, ${count} article${count < 2 ? '' : 's'}`,
+      bottomNav: 'Navigation rapide',
+      cartShort: 'Panier',
+      whatsappShort: 'WhatsApp',
+      whatsappHello: (name: string) => `Bonjour ${name}, j'ai une question sur vos produits.`,
     },
     footer: {
       about: (tagline: string) => `${tagline} pour tous les jours. Commandez en ligne et payez en espèces à la réception du colis.`,
@@ -427,7 +429,7 @@ export const fr = {
       allProducts: 'Tous les produits',
       productCount: (count: number) => `${count} produit${count < 2 ? '' : 's'}`,
       deals: 'Offres',
-      dealsHint: "Baisses de prix récentes : l'ancien prix est le plus bas des 30 derniers jours",
+      dealsHint: "L'ancien prix est le plus bas des 30 derniers jours",
       bestSellers: 'Meilleures ventes',
       bestSellersHint: 'Ce que nos clients ont le plus acheté ce mois-ci',
     },
@@ -446,6 +448,9 @@ export const fr = {
       onlyLeft: (left: number | null) => `Plus que ${left ?? ''}`.trim(),
       outOfStock: 'Rupture de stock',
       addToCart: 'Ajouter au panier',
+      add: 'Ajouter',
+      orderOnWhatsapp: 'Commander par WhatsApp',
+      whatsappMessage: (name: string, price: string, url: string) => `Bonjour, je voudrais commander : ${name} (${price}).\n${url}`,
       addNamed: (name: string) => `Ajouter ${name} au panier`,
       soldOutNamed: (name: string) => `${name} est en rupture de stock`,
       notFound: "Ce produit n'existe pas.",

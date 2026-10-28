@@ -7,4 +7,9 @@ export const SHOP = {
   nameParts: ['Tech', 'Souk'] as const,
   tagline: t.shop.tagline,
   email: 'hello@techsouk.example',
+  // International format, digits only: the shop's WhatsApp number (a placeholder until the client's own)
+  whatsapp: '212600000000',
 }
+
+// wa.me opens WhatsApp (app or web) with the message already typed
+export const whatsappLink = (message: string) => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(message)}`

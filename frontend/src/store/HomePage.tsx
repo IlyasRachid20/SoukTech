@@ -26,14 +26,19 @@ export function HomePage() {
   const showcase = uniquePictures([...(home.data?.bestSellers ?? []), ...(home.data?.deals ?? [])]
     .sort((a, b) => b.price - a.price)).slice(0, 3)
 
+  // A best seller that can't be bought only disappoints: the ones in stock come first on the shelf
+  const inStock = (home.data?.bestSellers ?? []).filter((p) => p.availability !== 'OUT_OF_STOCK')
+  // Whole rows of four, so the grid never ends on a hole (fewer than four are shown as they are)
+  const bestSellers = inStock.length >= 4 ? inStock.slice(0, inStock.length - (inStock.length % 4)) : inStock
+
   return (
     <>
-      <Box bg="linear-gradient(135deg, #eaf2ff 0%, #f7faff 60%, #ffffff 100%)">
+      <Box bg="radial-gradient(55% 70% at 88% 12%, #dfe6ff 0%, transparent 65%), radial-gradient(45% 55% at 0% 100%, #eaf0ff 0%, transparent 70%), #f8faff">
         <Container size="lg" py={{ base: 40, md: 64 }}>
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing={48}>
             <Stack justify="center" gap="lg">
-              <Text c="brand.6" fw={700} tt="uppercase" size="sm">{t.shop.home.eyebrow}</Text>
-              <Title order={1} fz={{ base: 34, md: 48 }} lh={1.1} style={{ letterSpacing: '-0.02em' }}>
+              <Text c="brand.7" fw={600} size="sm" className="shop-eyebrow">{t.shop.home.eyebrow}</Text>
+              <Title order={1} fz={{ base: 36, md: 56 }} lh={1.05} fw={700} style={{ letterSpacing: '-0.03em', textWrap: 'balance' }}>
                 {t.shop.home.heroTitle}<Text span inherit c="brand.6">{t.shop.home.heroAccent}</Text>
               </Title>
               <Text c="dimmed" size="lg" maw={460}>
@@ -52,7 +57,7 @@ export function HomePage() {
       </Box>
 
       <Container size="lg">
-        <Card withBorder radius="lg" mt={-28} p="lg" shadow="sm">
+        <Card withBorder radius="xl" mt={-28} p="lg" shadow="md" style={{ borderColor: 'transparent' }}>
           <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }}>
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <Group key={title} gap="sm" wrap="nowrap">
@@ -69,11 +74,19 @@ export function HomePage() {
         <QueryState isPending={home.isPending} error={home.error}>
           {home.data && (
             <Stack gap={56} mt={56}>
+              {home.data.deals.length > 0 && (
+                <Box component="section" id="deals" aria-labelledby="deals-title" bg="brand.0" p={{ base: 'md', sm: 'xl' }}
+                  style={{ scrollMarginTop: 90, borderRadius: 24 }}>
+                  <SectionTitle id="deals-title" title={t.shop.home.deals} subtitle={t.shop.home.dealsHint} link={{ to: paths.shop.catalog, label: t.shop.home.allProducts }} />
+                  <ProductGrid products={home.data.deals} />
+                </Box>
+              )}
+
               <section aria-labelledby="categories-title">
                 <SectionTitle id="categories-title" title={t.shop.home.byCategory} link={{ to: paths.shop.catalog, label: t.shop.home.allProducts }} />
                 <SimpleGrid cols={{ base: 2, sm: 4 }}>
                   {home.data.categories.map((category) => (
-                    <Card key={category.id} component={Link} to={paths.shop.category(category.slug)} withBorder radius="lg" padding="sm">
+                    <Card key={category.id} component={Link} to={paths.shop.category(category.slug)} withBorder radius="xl" padding="sm" className="shop-cat">
                       <Card.Section><ProductPicture url={category.imageUrl} alt="" /></Card.Section>
                       <Text fw={600} mt="sm">{category.name}</Text>
                       <Text size="xs" c="dimmed">{t.shop.home.productCount(category.productCount)}</Text>
@@ -82,17 +95,10 @@ export function HomePage() {
                 </SimpleGrid>
               </section>
 
-              {home.data.deals.length > 0 && (
-                <section id="deals" aria-labelledby="deals-title" style={{ scrollMarginTop: 90 }}>
-                  <SectionTitle id="deals-title" title={t.shop.home.deals} subtitle={t.shop.home.dealsHint} />
-                  <ProductGrid products={home.data.deals} />
-                </section>
-              )}
-
-              {home.data.bestSellers.length > 0 && (
+              {bestSellers.length > 0 && (
                 <section aria-labelledby="best-title">
                   <SectionTitle id="best-title" title={t.shop.home.bestSellers} subtitle={t.shop.home.bestSellersHint} />
-                  <ProductGrid products={home.data.bestSellers} />
+                  <ProductGrid products={bestSellers} />
                 </section>
               )}
             </Stack>
@@ -120,7 +126,7 @@ function Showcase({ pictures }: { pictures: string[] }) {
   if (pictures.length === 0) return null
   return (
     <Box pos="relative" h={{ base: 260, md: 360 }}>
-      <Card radius={28} shadow="md" pos="absolute" inset={0} p={0} style={{ overflow: 'hidden' }}>
+      <Card radius={32} shadow="xl" pos="absolute" inset={0} p={0} style={{ overflow: 'hidden' }}>
         <Image src={pictures[0]} alt="" h="100%" fit="cover" />
       </Card>
       {pictures.slice(1).map((url, index) => (
