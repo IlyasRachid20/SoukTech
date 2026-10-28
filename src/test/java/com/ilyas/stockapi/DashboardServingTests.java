@@ -3,7 +3,6 @@ package com.ilyas.stockapi;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,17 +27,17 @@ class DashboardServingTests {
 	@Autowired
 	private MockMvc mockMvc;
 
-	// "/" is Spring's welcome page: it forwards to index.html (a real server follows the forward, MockMvc doesn't)
+	// "/" is the shop's home page, answered by SeoController (index.html with this page's head: see SeoTests)
 	@Test
 	void dashboardOpensWithoutLoggingIn() throws Exception {
 		mockMvc.perform(get("/"))
 				.andExpect(status().isOk())
-				.andExpect(forwardedUrl("index.html"));
+				.andExpect(content().string(containsString("<div id=\"root\">")));
 	}
 
 	// React handles these pages itself: opening or refreshing them must return the dashboard, not a 404
 	@ParameterizedTest
-	@ValueSource(strings = {"/admin", "/admin/login", "/admin/sales/new", "/admin/products", "/admin/users", "/shop", "/p/1-galaxy-s26"})
+	@ValueSource(strings = {"/admin", "/admin/login", "/admin/sales/new", "/admin/products", "/admin/users", "/shop", "/boutique", "/panier"})
 	void dashboardPagesReturnTheDashboard(String page) throws Exception {
 		mockMvc.perform(get(page))
 				.andExpect(status().isOk())

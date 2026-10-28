@@ -173,6 +173,7 @@ On first start, when there are no users, an `admin` account is created with the 
 | `APP_JWT_SECRET` | Signs the tokens, at least 32 bytes. If unset, a random key is used and tokens stop working after a restart (development only). |
 | `APP_ADMIN_PASSWORD` | Password of the first `admin` account. |
 | `APP_TIME_ZONE` | Shop time zone for reports, e.g. `Africa/Casablanca` (default `UTC`). |
+| `APP_PUBLIC_URL` / `APP_SHOP_NAME` | Public address and name of the shop, used for search-engine and link-preview tags (see [docs/SEO.md](docs/SEO.md)). |
 | `APP_DELIVERY_FEE` / `APP_FREE_DELIVERY_FROM` | Online shop delivery fee and the order amount from which delivery is free, in MAD (default `30.00` and `500.00`). |
 
 ### Roles
