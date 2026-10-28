@@ -383,9 +383,7 @@ export const fr = {
   shop: {
     tagline: 'Téléphones et accessoires',
     infoBar: {
-      cashOnDelivery: 'Paiement à la livraison',
       welcome: (name: string, tagline: string) => `Bienvenue chez ${name} : ${tagline.toLowerCase()}`,
-      delivery: 'Livraison partout au Maroc',
     },
     header: {
       home: 'Accueil',
@@ -431,7 +429,7 @@ export const fr = {
       allProducts: 'Tous les produits',
       productCount: (count: number) => `${count} produit${count < 2 ? '' : 's'}`,
       deals: 'Offres',
-      dealsHint: "Baisses de prix récentes : l'ancien prix est le plus bas des 30 derniers jours",
+      dealsHint: "L'ancien prix est le plus bas des 30 derniers jours",
       bestSellers: 'Meilleures ventes',
       bestSellersHint: 'Ce que nos clients ont le plus acheté ce mois-ci',
     },

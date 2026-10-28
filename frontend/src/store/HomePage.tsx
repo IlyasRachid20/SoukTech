@@ -33,7 +33,7 @@ export function HomePage() {
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing={48}>
             <Stack justify="center" gap="lg">
               <Text c="brand.6" fw={700} tt="uppercase" size="sm">{t.shop.home.eyebrow}</Text>
-              <Title order={1} fz={{ base: 34, md: 48 }} lh={1.1} style={{ letterSpacing: '-0.02em' }}>
+              <Title order={1} fz={{ base: 34, md: 48 }} lh={1.1} style={{ letterSpacing: '-0.02em', textWrap: 'balance' }}>
                 {t.shop.home.heroTitle}<Text span inherit c="brand.6">{t.shop.home.heroAccent}</Text>
               </Title>
               <Text c="dimmed" size="lg" maw={460}>
@@ -69,6 +69,14 @@ export function HomePage() {
         <QueryState isPending={home.isPending} error={home.error}>
           {home.data && (
             <Stack gap={56} mt={56}>
+              {home.data.deals.length > 0 && (
+                <Box component="section" id="deals" aria-labelledby="deals-title" bg="brand.0" p={{ base: 'md', sm: 'xl' }}
+                  style={{ scrollMarginTop: 90, borderRadius: 24 }}>
+                  <SectionTitle id="deals-title" title={t.shop.home.deals} subtitle={t.shop.home.dealsHint} link={{ to: paths.shop.catalog, label: t.shop.home.allProducts }} />
+                  <ProductGrid products={home.data.deals} />
+                </Box>
+              )}
+
               <section aria-labelledby="categories-title">
                 <SectionTitle id="categories-title" title={t.shop.home.byCategory} link={{ to: paths.shop.catalog, label: t.shop.home.allProducts }} />
                 <SimpleGrid cols={{ base: 2, sm: 4 }}>
@@ -81,13 +89,6 @@ export function HomePage() {
                   ))}
                 </SimpleGrid>
               </section>
-
-              {home.data.deals.length > 0 && (
-                <section id="deals" aria-labelledby="deals-title" style={{ scrollMarginTop: 90 }}>
-                  <SectionTitle id="deals-title" title={t.shop.home.deals} subtitle={t.shop.home.dealsHint} />
-                  <ProductGrid products={home.data.deals} />
-                </section>
-              )}
 
               {home.data.bestSellers.length > 0 && (
                 <section aria-labelledby="best-title">

@@ -1,7 +1,7 @@
 import { Suspense, useState } from 'react'
 import { ActionIcon, Anchor, Box, Burger, Center, Container, Drawer, Group, Indicator, Loader, SimpleGrid, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconBrandWhatsapp, IconBuildingStore, IconCash, IconHome, IconMail, IconSearch, IconShoppingCart, IconTruckDelivery } from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconBuildingStore, IconCash, IconHome, IconMail, IconSearch, IconShoppingCart } from '@tabler/icons-react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { Logo } from '../components/Logo'
 import { t } from '../i18n'
@@ -22,11 +22,8 @@ export function StoreLayout() {
       <Box bg={STORE_BACKGROUND} mih="100vh" style={{ display: 'flex', flexDirection: 'column' }} className="store-frame">
         <Box bg="#0f1b33" c="white" py={8}>
           <Container size="lg">
-            <Group justify="space-between" gap="xs">
-              <Group gap={6}><IconCash size={16} /><Text size="xs">{t.shop.infoBar.cashOnDelivery}</Text></Group>
-              <Text size="xs" visibleFrom="sm">{t.shop.infoBar.welcome(SHOP.name, SHOP.tagline)}</Text>
-              <Group gap={6} visibleFrom="xs"><IconTruckDelivery size={16} /><Text size="xs">{t.shop.infoBar.delivery}</Text></Group>
-            </Group>
+            {/* One line: cash on delivery and delivery are in the home page's trust bar */}
+            <Text size="xs" ta="center">{t.shop.infoBar.welcome(SHOP.name, SHOP.tagline)}</Text>
           </Container>
         </Box>
         <StoreHeader />
