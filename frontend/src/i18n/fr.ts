@@ -404,6 +404,8 @@ export const fr = {
       cartShort: 'Panier',
       whatsappShort: 'WhatsApp',
       whatsappHello: (name: string) => `Bonjour ${name}, j'ai une question sur vos produits.`,
+      // The button shows the other language, written in that language
+      language: { label: 'العربية', code: 'ar', switchTo: 'Passer en arabe' },
     },
     footer: {
       about: (tagline: string) => `${tagline} pour tous les jours. Commandez en ligne et payez en espèces à la réception du colis.`,

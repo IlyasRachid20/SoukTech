@@ -1,10 +1,10 @@
 import { Suspense, useState } from 'react'
-import { ActionIcon, Anchor, Box, Burger, Container, Drawer, Group, Indicator, SimpleGrid, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Anchor, Box, Burger, Button, Container, Drawer, Group, Indicator, SimpleGrid, Stack, Text, TextInput, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBrandWhatsapp, IconBuildingStore, IconCash, IconHome, IconMail, IconSearch, IconShoppingCart } from '@tabler/icons-react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { Logo } from '../components/Logo'
-import { t } from '../i18n'
+import { switchLanguage, t, type Language } from '../i18n'
 import { paths } from '../paths'
 import { SHOP, whatsappLink } from '../shop'
 import { CartProvider } from './cart/CartProvider'
@@ -91,6 +91,7 @@ function StoreHeader() {
           </Group>
           <Group gap="sm" wrap="nowrap">
             <Box visibleFrom="sm" w={240}>{searchBox}</Box>
+            <LanguageSwitch />
             <Indicator label={cart.count} size={18} disabled={cart.count === 0} offset={4}>
               <ActionIcon variant="subtle" size="lg" radius="xl" color="dark" onClick={cart.openDrawer}
                 aria-label={t.shop.header.cart(cart.count)}>
@@ -107,9 +108,21 @@ function StoreHeader() {
           {links.map((link) => (
             <Anchor key={link.to} component={Link} to={link.to} onClick={menu.close} c="dark.7" fw={500}>{link.label}</Anchor>
           ))}
+          <LanguageSwitch aligned />
         </Stack>
       </Drawer>
     </Box>
+  )
+}
+
+// Shows the other language, written in that language; the page reloads in it
+function LanguageSwitch({ aligned = false }: { aligned?: boolean }) {
+  const other = t.shop.header.language
+  return (
+    <Button variant="subtle" color="dark" size="compact-sm" justify={aligned ? 'flex-start' : 'center'} px={aligned ? 0 : undefined} lang={other.code} aria-label={other.switchTo}
+      onClick={() => switchLanguage(other.code as Language)}>
+      {other.label}
+    </Button>
   )
 }
 
@@ -137,7 +150,9 @@ function StoreFooter() {
             <Group gap={6}><IconCash size={16} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{t.shop.footer.cashOnDelivery}</Text></Group>
             <Group gap={6}><IconMail size={16} color="var(--mantine-color-dimmed)" /><Text size="sm" c="dimmed">{SHOP.email}</Text></Group>
             <Anchor component={Link} to={paths.shop.track} size="sm" c="dimmed">{t.shop.footer.track}</Anchor>
-            <Anchor component={Link} to={paths.admin.home} size="sm" c="dimmed">{t.shop.footer.staff}</Anchor>
+            {/* A full page load: the staff area is in French, and each side starts in its own language */}
+            <Anchor component={Link} to={paths.admin.home} reloadDocument size="sm" c="dimmed">{t.shop.footer.staff}</Anchor>
+            <Box mt={4}><LanguageSwitch /></Box>
           </Stack>
         </SimpleGrid>
         <Text size="xs" c="dimmed" mt={32}>

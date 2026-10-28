@@ -1,13 +1,14 @@
-import { LOCALE, t } from '../i18n'
+import { DATE_LOCALE, LANGUAGE, LOCALE, t } from '../i18n'
 
 // Display helpers. Prices in the API are plain numbers in dirhams.
 // Shown as "9 500,00 DH", as Moroccan shops write them (docs/DESIGN.md); exports and the API keep "MAD"
-export const CURRENCY_LABEL = 'DH'
+export const CURRENCY_LABEL = LANGUAGE === 'ar' ? 'درهم' : 'DH'
 
 const amount = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const integer = new Intl.NumberFormat(LOCALE)
-const dateTime = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })
-const shortDay = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: 'short', timeZone: 'UTC' })
+// Arabic names the month in full ("28 أكتوبر 2026"): the short numeric form puts the year first
+const dateTime = new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: LANGUAGE === 'ar' ? 'long' : 'medium', timeStyle: 'short' })
+const shortDay = new Intl.DateTimeFormat(DATE_LOCALE, { day: '2-digit', month: 'short', timeZone: 'UTC' })
 
 // A no-break space before "DH", so the amount and its currency never split across two lines
 export const formatMoney = (value: number) => `${amount.format(value)}\u00a0${CURRENCY_LABEL}`

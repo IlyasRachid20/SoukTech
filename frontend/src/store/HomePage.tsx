@@ -1,12 +1,12 @@
 import { Anchor, Box, Button, Card, Container, Group, Image, SimpleGrid, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { useDocumentTitle } from '@mantine/hooks'
-import { IconArrowRight, IconCash, IconMail, IconShieldCheck, IconTruckDelivery } from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowRight, IconCash, IconMail, IconShieldCheck, IconTruckDelivery } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import { QueryState } from '../components/QueryState'
 import { HomeSkeleton } from './Skeletons'
-import { t } from '../i18n'
+import { DIRECTION, t } from '../i18n'
 import { paths } from '../paths'
 import { SHOP } from '../shop'
 import { ProductGrid } from './ProductCard'
@@ -46,7 +46,7 @@ export function HomePage() {
                 {t.shop.home.heroText}
               </Text>
               <Group>
-                <Button size="md" component={Link} to={paths.shop.catalog} rightSection={<IconArrowRight size={18} />}>{t.shop.home.shopNow}</Button>
+                <Button size="md" component={Link} to={paths.shop.catalog} rightSection={DIRECTION === 'rtl' ? <IconArrowLeft size={18} /> : <IconArrowRight size={18} />}>{t.shop.home.shopNow}</Button>
                 {home.data?.deals.length ? (
                   <Button size="md" variant="default" component="a" href="#deals">{t.shop.home.seeDeals}</Button>
                 ) : null}
@@ -117,7 +117,7 @@ function SectionTitle({ id, title, subtitle, link }: { id: string; title: string
         <Title order={2} id={id} fz={26}>{title}</Title>
         {subtitle && <Text c="dimmed" size="sm">{subtitle}</Text>}
       </div>
-      {link && <Anchor component={Link} to={link.to} fw={500} size="sm">{link.label} →</Anchor>}
+      {link && <Anchor component={Link} to={link.to} fw={500} size="sm">{link.label} {DIRECTION === 'rtl' ? '←' : '→'}</Anchor>}
     </Group>
   )
 }

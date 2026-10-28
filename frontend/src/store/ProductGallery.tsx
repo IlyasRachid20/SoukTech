@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ActionIcon, Card, Group, Image, Modal, SimpleGrid, Text, UnstyledButton } from '@mantine/core'
 import { IconChevronLeft, IconChevronRight, IconZoomIn } from '@tabler/icons-react'
-import { t } from '../i18n'
+import { DIRECTION, t } from '../i18n'
 import { ProductPicture } from './ProductBits'
+
+// Chevrons point the way the page reads: previous is on the reading side's start
+const Previous = () => (DIRECTION === 'rtl' ? <IconChevronRight size={22} /> : <IconChevronLeft size={22} />)
+const Next = () => (DIRECTION === 'rtl' ? <IconChevronLeft size={22} /> : <IconChevronRight size={22} />)
 
 interface Picture { id: number; url: string }
 
@@ -20,7 +24,8 @@ export function ProductGallery({ name, images, badge }: { name: string; images: 
   const onScroll = () => {
     const el = track.current
     if (!el || el.clientWidth === 0) return
-    const seen = Math.round(el.scrollLeft / el.clientWidth)
+    // In right-to-left the browser counts scrollLeft from 0 down to negative values
+    const seen = Math.round(Math.abs(el.scrollLeft) / el.clientWidth)
     if (heading.current !== null) {
       if (seen !== heading.current) return
       heading.current = null
@@ -34,7 +39,7 @@ export function ProductGallery({ name, images, badge }: { name: string; images: 
     const el = track.current
     if (!el || typeof el.scrollTo !== 'function') return
     heading.current = next
-    el.scrollTo({ left: next * el.clientWidth })
+    el.scrollTo({ left: (DIRECTION === 'rtl' ? -next : next) * el.clientWidth })
   }
   // Should the scroll never reach its target (a resize in between), the selection is not stuck
   useEffect(() => {
@@ -54,8 +59,11 @@ export function ProductGallery({ name, images, badge }: { name: string; images: 
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.target !== event.currentTarget) return
-    if (event.key === 'ArrowRight') { event.preventDefault(); goTo(index + 1) }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(index - 1) }
+    // Forward is the way the page reads: the right arrow key in French, the left one in Arabic
+    const forward = DIRECTION === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    const back = DIRECTION === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === forward) { event.preventDefault(); goTo(index + 1) }
+    if (event.key === back) { event.preventDefault(); goTo(index - 1) }
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setZoomed(true) }
   }
 
@@ -74,19 +82,20 @@ export function ProductGallery({ name, images, badge }: { name: string; images: 
         {badge}
         {count > 1 && (
           <>
-            <ActionIcon variant="white" radius="xl" size={40} visibleFrom="md" className="gallery-arrow" style={{ left: 12 }}
+            <ActionIcon variant="white" radius="xl" size={40} visibleFrom="md" className="gallery-arrow" style={{ insetInlineStart: 12 }}
               disabled={index === 0} onClick={() => goTo(index - 1)} aria-label={t.shop.product.previousPhoto}>
-              <IconChevronLeft size={22} />
+              <Previous />
             </ActionIcon>
-            <ActionIcon variant="white" radius="xl" size={40} visibleFrom="md" className="gallery-arrow" style={{ right: 12 }}
+            <ActionIcon variant="white" radius="xl" size={40} visibleFrom="md" className="gallery-arrow" style={{ insetInlineEnd: 12 }}
               disabled={index === count - 1} onClick={() => goTo(index + 1)} aria-label={t.shop.product.nextPhoto}>
-              <IconChevronRight size={22} />
+              <Next />
             </ActionIcon>
           </>
         )}
         <Group gap={6} className="gallery-counter" wrap="nowrap">
           <IconZoomIn size={14} aria-hidden />
-          {count > 1 && <Text size="xs" fw={600} aria-hidden>{index + 1} / {count}</Text>}
+          {/* "1 / 3" is read left to right, even in an Arabic page (a slash between numbers would swap them) */}
+          {count > 1 && <Text size="xs" fw={600} aria-hidden><bdi dir="ltr">{index + 1} / {count}</bdi></Text>}
         </Group>
       </Card>
 
@@ -107,15 +116,15 @@ export function ProductGallery({ name, images, badge }: { name: string; images: 
           <Image src={images[index].url} alt={name} fit="contain" mah="75vh" bg="white" />
           {count > 1 && (
             <>
-              <ActionIcon variant="white" radius="xl" size={40} className="gallery-arrow" style={{ left: 8 }}
+              <ActionIcon variant="white" radius="xl" size={40} className="gallery-arrow" style={{ insetInlineStart: 8 }}
                 disabled={index === 0} onClick={() => goTo(index - 1)} aria-label={t.shop.product.previousPhoto}>
-                <IconChevronLeft size={22} />
+                <Previous />
               </ActionIcon>
-              <ActionIcon variant="white" radius="xl" size={40} className="gallery-arrow" style={{ right: 8 }}
+              <ActionIcon variant="white" radius="xl" size={40} className="gallery-arrow" style={{ insetInlineEnd: 8 }}
                 disabled={index === count - 1} onClick={() => goTo(index + 1)} aria-label={t.shop.product.nextPhoto}>
-                <IconChevronRight size={22} />
+                <Next />
               </ActionIcon>
-              <Text ta="center" size="sm" c="dimmed" mt="xs">{index + 1} / {count}</Text>
+              <Text ta="center" size="sm" c="dimmed" mt="xs"><bdi dir="ltr">{index + 1} / {count}</bdi></Text>
             </>
           )}
         </div>

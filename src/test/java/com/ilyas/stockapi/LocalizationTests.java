@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 class LocalizationTests {
 
 	private static final String FRENCH = "fr-MA, fr;q=0.9";
+	private static final String ARABIC = "ar-MA, ar;q=0.9";
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -92,6 +93,24 @@ class LocalizationTests {
 				.andExpect(jsonPath("$.errors.username").value("ne peut contenir que des lettres, des chiffres, « . », « _ » et « - »"));
 		send(post("/api/users"), "{\"username\":\"Sara Admin\",\"password\":\"long-enough-1\",\"role\":\"CASHIER\"}", null)
 				.andExpect(jsonPath("$.errors.username").value("may only contain letters, digits, '.', '_' and '-'"));
+	}
+
+	@Test
+	void theShopsVisitorsCanBeAnsweredInArabic() throws Exception {
+		// Tracking an order that does not exist, then a phone number that is not one
+		mockMvc.perform(post("/api/shop/orders/track").with(anonymous()).header("Accept-Language", ARABIC)
+						.contentType(MediaType.APPLICATION_JSON).content("{\"orderNumber\":\"TS-AAAAAA\",\"phone\":\"0612345678\"}"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.error").value("لا يوجد طلب برقم TS-AAAAAA مرتبط بهذا الهاتف"));
+		mockMvc.perform(post("/api/shop/orders").with(anonymous()).header("Accept-Language", ARABIC)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"name\":\"Visiteur\",\"phone\":\"abc\",\"city\":\"Rabat\",\"address\":\"1 rue X\","
+								+ "\"items\":[{\"productId\":" + phone + ",\"quantity\":1}]}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.phone").value("يجب أن يكون رقم هاتف صالحًا، مثال: 06 12 34 56 78"));
+		// What the Arabic file does not have is answered in English, not left empty
+		sell(5, ARABIC)
+				.andExpect(jsonPath("$.error").value("Not enough stock for product 'Galaxy S26': 2 available, 5 requested"));
 	}
 
 	@Test

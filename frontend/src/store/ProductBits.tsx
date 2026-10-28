@@ -22,7 +22,8 @@ export function StorePrice({ price, previousPrice, size = 'lg' }: { price: numbe
 
 export function ReductionBadge({ price, previousPrice, ...rest }: { price: number; previousPrice: number | null; pos?: 'absolute'; top?: number; left?: number }) {
   if (previousPrice === null || previousPrice <= price) return null
-  return <Badge color="red" variant="filled" {...rest}>-{reductionPercent(price, previousPrice)}{'\u00a0'}%</Badge>
+  // "-5 %" is a number: read left to right, even inside an Arabic page
+  return <Badge color="red" variant="filled" {...rest}><bdi dir="ltr">-{reductionPercent(price, previousPrice)}{'\u00a0'}%</bdi></Badge>
 }
 
 const AVAILABILITY = {

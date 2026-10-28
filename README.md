@@ -20,6 +20,8 @@ The repository is still called `stock-api`: the project started as the API behin
 | ![New sale: customer, products with pictures, live total](docs/screenshots/new-sale.png) | ![Stock history: every change with who and when](docs/screenshots/stock-history.png) |
 | **The shop on a phone** | |
 | ![Product page on a phone: price and add button above a quick bar with home, shop, WhatsApp and cart](docs/screenshots/shop-product-phone.png) | |
+| **The shop in Arabic** (right to left) | |
+| ![The online shop in Arabic: right-to-left page, prices in dirhams, a button to switch to French](docs/screenshots/shop-home-ar.png) | |
 
 ## What I built, and why
 
@@ -334,7 +336,7 @@ To try it with sample data (a month of sales and a `demo` cashier account with t
 
 ## Web app (React): online shop and back-office
 
-The `frontend/` folder holds one React + TypeScript app with two parts. The interface is in French: every text is in one dictionary (`src/i18n/fr.ts`, ready for a second language with the same keys), amounts read "9 500,00 DH", and page addresses are French (`src/paths.ts`). The English addresses used before redirect to them, query string included.
+The `frontend/` folder holds one React + TypeScript app with two parts. The interface is in French: every text is in one dictionary (`src/i18n/fr.ts`); the online shop can also be read in **Arabic**, right to left (`src/i18n/ar.ts`, a button in the header; see [docs/ARABIC.md](docs/ARABIC.md)), amounts read "9 500,00 DH", and page addresses are French (`src/paths.ts`). The English addresses used before redirect to them, query string included.
 
 **The online shop** at `/`, for everyone (no account):
 
