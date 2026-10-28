@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { AreaChart } from '@mantine/charts'
+import { BarChart } from '@mantine/charts'
 import { Badge, Button, Card, Group, Progress, SegmentedControl, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
-import { IconDownload } from '@tabler/icons-react'
+import { IconArrowDownRight, IconArrowUpRight, IconDownload } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { api, download } from '../api/client'
 import type { CategorySales, DailySales, Page, Product, SalesSummary, TopProduct } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { QueryState } from '../components/QueryState'
 import { t } from '../i18n'
-import { daysAgo, formatCompact, formatDay, formatInteger, formatMoney } from '../utils/format'
+import { daysAgo, formatCompact, formatDay, formatInteger, formatMoney, percentChange } from '../utils/format'
 
 const PERIODS = [7, 30, 90].map((days) => ({ label: t.dashboard.days(days), value: String(days) }))
 
@@ -18,6 +18,8 @@ export function DashboardPage() {
   const { isAdmin } = useAuth()
   const [days, setDays] = useState('30')
   const range = { from: daysAgo(Number(days) - 1), to: daysAgo(0) }
+  // The same number of days just before, to tell whether the shop is doing better or worse
+  const previous = { from: daysAgo(2 * Number(days) - 1), to: daysAgo(Number(days)) }
 
   // Reports are admin-only in the API, so cashiers only see the low stock
   if (!isAdmin) {
@@ -31,7 +33,7 @@ export function DashboardPage() {
   return (
     <Stack>
       <Title order={2}>{t.dashboard.title}</Title>
-      <SalesReports days={days} onDaysChange={setDays} range={range} />
+      <SalesReports days={days} onDaysChange={setDays} range={range} previous={previous} />
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
         <SalesByCategory range={range} />
         <LowStock />
@@ -40,10 +42,14 @@ export function DashboardPage() {
   )
 }
 
-function SalesReports({ days, onDaysChange, range }: { days: string; onDaysChange: (days: string) => void; range: Range }) {
+function SalesReports({ days, onDaysChange, range, previous }: { days: string; onDaysChange: (days: string) => void; range: Range; previous: Range }) {
   const summary = useQuery({
     queryKey: ['reports', 'summary', range],
     queryFn: () => api<SalesSummary>('/api/reports/summary', { query: range }),
+  })
+  const before = useQuery({
+    queryKey: ['reports', 'summary', previous],
+    queryFn: () => api<SalesSummary>('/api/reports/summary', { query: previous }),
   })
   const byDay = useQuery({
     queryKey: ['reports', 'sales-by-day', range],
@@ -67,13 +73,13 @@ function SalesReports({ days, onDaysChange, range }: { days: string; onDaysChang
       <QueryState isPending={summary.isPending} error={summary.error}>
         {summary.data && (
           <SimpleGrid cols={{ base: 2, md: 5 }}>
-            <Kpi label={t.dashboard.revenue} value={formatMoney(summary.data.revenue)}
+            <Kpi label={t.dashboard.revenue} value={formatMoney(summary.data.revenue)} change={percentChange(summary.data.revenue, before.data?.revenue)}
               hint={t.dashboard.online(formatMoney(summary.data.onlineRevenue), summary.data.onlineSalesCount)} />
-            <Kpi label={t.dashboard.profit} value={formatMoney(summary.data.profit)}
+            <Kpi label={t.dashboard.profit} value={formatMoney(summary.data.profit)} change={percentChange(summary.data.profit, before.data?.profit)}
               hint={summary.data.revenueWithoutCost > 0 ? t.dashboard.profitHint(formatMoney(summary.data.revenueWithoutCost)) : t.dashboard.profitAllKnown} />
-            <Kpi label={t.dashboard.salesCount} value={formatInteger(summary.data.salesCount)} />
-            <Kpi label={t.dashboard.itemsSold} value={formatInteger(summary.data.itemsSold)} />
-            <Kpi label={t.dashboard.averageSale} value={formatMoney(summary.data.averageSale)} />
+            <Kpi label={t.dashboard.salesCount} value={formatInteger(summary.data.salesCount)} change={percentChange(summary.data.salesCount, before.data?.salesCount)} />
+            <Kpi label={t.dashboard.itemsSold} value={formatInteger(summary.data.itemsSold)} change={percentChange(summary.data.itemsSold, before.data?.itemsSold)} />
+            <Kpi label={t.dashboard.averageSale} value={formatMoney(summary.data.averageSale)} change={percentChange(summary.data.averageSale, before.data?.averageSale)} />
           </SimpleGrid>
         )}
       </QueryState>
@@ -82,16 +88,17 @@ function SalesReports({ days, onDaysChange, range }: { days: string; onDaysChang
         <Card withBorder style={{ gridColumn: 'span 2' }}>
           <Text fw={600} mb="sm">{t.dashboard.revenuePerDay}</Text>
           <QueryState isPending={byDay.isPending} error={byDay.error}>
-            <AreaChart
+            <BarChart
               h={260}
               data={(byDay.data ?? []).map((d) => ({ day: formatDay(d.date), revenue: d.revenue }))}
               dataKey="day"
               series={[{ name: 'revenue', label: t.dashboard.revenueSeries, color: 'brand.6' }]}
-              curveType="monotone"
-              withDots={false}
               valueFormatter={formatMoney}
               // The full "36 000,00 DH" doesn't fit the axis: short amounts there, full ones in the tooltip
               yAxisProps={{ tickFormatter: formatCompact, width: 48 }}
+              // A month of days doesn't fit one label each: every few days is enough
+              xAxisProps={{ interval: 'preserveStartEnd', minTickGap: 24 }}
+              barProps={{ radius: [3, 3, 0, 0] }}
             />
           </QueryState>
         </Card>
@@ -159,13 +166,30 @@ function SalesByCategory({ range }: { range: Range }) {
   )
 }
 
-function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+// change: the variation in % against the period before; null when there is nothing to compare with
+function Kpi({ label, value, hint, change }: { label: string; value: string; hint?: string; change?: number | null }) {
   return (
     <Card withBorder>
       <Text size="sm" c="dimmed">{label}</Text>
       <Text fw={700} fz="xl">{value}</Text>
+      {change != null && <Change value={change} />}
       {hint && <Text size="xs" c="dimmed">{hint}</Text>}
     </Card>
+  )
+}
+
+// An arrow and a sign as well as a colour: the direction never relies on colour alone
+function Change({ value }: { value: number }) {
+  const up = value >= 0
+  const Icon = up ? IconArrowUpRight : IconArrowDownRight
+  return (
+    <div aria-label={t.dashboard.changeLabel(value)} role="group">
+      <Group gap={4} wrap="nowrap" c={up ? 'green.8' : 'red.8'}>
+        <Icon size={18} aria-hidden />
+        <Text size="sm" fw={700}>{t.dashboard.change(value)}</Text>
+      </Group>
+      <Text size="xs" c="dimmed">{t.dashboard.againstPrevious}</Text>
+    </div>
   )
 }
 

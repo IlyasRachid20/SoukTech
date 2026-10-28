@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysAgo, formatActor, formatCompact, formatDay, formatMoney, reductionPercent, signed } from './format'
+import { daysAgo, formatActor, formatCompact, formatDay, formatMoney, percentChange, reductionPercent, signed } from './format'
 
 describe('format', () => {
   // French formats use no-break spaces: a narrow one (U+202F) between thousands, and a normal one
@@ -45,5 +45,12 @@ describe('format', () => {
     expect(daysAgo(0, today)).toBe('2026-09-30')
     expect(daysAgo(29, today)).toBe('2026-09-01')
     expect(daysAgo(30, today)).toBe('2026-08-31')
+  })
+
+  it('compares with the previous period in whole percent, and has nothing to say without one', () => {
+    expect(percentChange(120, 100)).toBe(20)
+    expect(percentChange(75, 100)).toBe(-25)
+    expect(percentChange(50, 0)).toBeNull()
+    expect(percentChange(50, undefined)).toBeNull()
   })
 })
