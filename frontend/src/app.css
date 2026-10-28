@@ -253,3 +253,42 @@ kbd.ts-kbd {
   .shop-card:hover .mantine-Image-root,
   .shop-cat:hover .mantine-Image-root { transform: none; }
 }
+
+/* Product gallery: the pictures sit side by side and the browser snaps to each one, so a swipe just works */
+.gallery-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  outline-offset: -3px;
+}
+.gallery-track::-webkit-scrollbar { display: none; }
+.gallery-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  cursor: zoom-in;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-track { scroll-behavior: smooth; }
+}
+.gallery-arrow {
+  position: absolute;
+  /* Centred without a transform (the button is 40 px): Mantine's :active style replaces transforms,
+     which made the arrow jump between press and release, and the click then missed it */
+  top: calc(50% - 20px);
+  z-index: 2;
+  box-shadow: 0 2px 10px rgb(21 25 34 / 0.18);
+}
+.gallery-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(21 25 34 / 0.72);
+  color: #fff;
+  pointer-events: none;
+}

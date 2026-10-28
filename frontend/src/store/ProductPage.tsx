@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Anchor, Box, Breadcrumbs, Button, Card, Container, Divider, Grid, Group, Image, NumberInput, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { Anchor, Box, Breadcrumbs, Button, Card, Container, Divider, Grid, Group, NumberInput, Stack, Text, Title } from '@mantine/core'
 import { useDocumentTitle } from '@mantine/hooks'
 import { IconBrandWhatsapp, IconCash, IconShoppingCartPlus, IconTruckDelivery } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -13,8 +13,9 @@ import { t } from '../i18n'
 import { paths } from '../paths'
 import { SHOP, whatsappLink } from '../shop'
 import { useCart } from './cart/useCart'
+import { ProductGallery } from './ProductGallery'
 import { ProductGrid } from './ProductCard'
-import { AvailabilityText, ProductPicture, ReductionBadge, StorePrice } from './ProductBits'
+import { AvailabilityText, ReductionBadge, StorePrice } from './ProductBits'
 import { productPath, type ShopProduct, type ShopProductDetail } from './types'
 
 // /p/1-galaxy-s26: the number finds the product, the rest is only there to be readable
@@ -51,10 +52,8 @@ export function ProductPage() {
 
 function ProductDetails({ product }: { product: ShopProductDetail }) {
   const cart = useCart()
-  const [picture, setPicture] = useState(0)
   const [quantity, setQuantity] = useState<number | string>(1)
   const soldOut = product.availability === 'OUT_OF_STOCK'
-  const main = product.images[picture] ?? product.images[0]
 
   return (
     <Stack gap="xl">
@@ -68,21 +67,8 @@ function ProductDetails({ product }: { product: ShopProductDetail }) {
 
       <Grid gap={40}>
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <Card withBorder radius="xl" p={0} pos="relative" style={{ overflow: 'hidden' }}>
-            <ProductPicture url={main?.url ?? null} alt={product.name} ratio={1} fit="contain" />
-            <ReductionBadge price={product.price} previousPrice={product.previousPrice} pos="absolute" top={16} left={16} />
-          </Card>
-          {product.images.length > 1 && (
-            <SimpleGrid cols={6} mt="sm" spacing="xs">
-              {product.images.map((image, index) => (
-                <UnstyledButton key={image.id} onClick={() => setPicture(index)} aria-label={t.shop.product.showPicture(index + 1)}
-                  aria-pressed={index === picture}
-                  style={{ borderRadius: 10, overflow: 'hidden', outline: index === picture ? '2px solid var(--mantine-color-brand-6)' : '1px solid var(--mantine-color-gray-3)' }}>
-                  <Image src={image.url} alt="" h={64} fit="cover" />
-                </UnstyledButton>
-              ))}
-            </SimpleGrid>
-          )}
+          <ProductGallery name={product.name} images={product.images}
+            badge={<ReductionBadge price={product.price} previousPrice={product.previousPrice} pos="absolute" top={16} left={16} />} />
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, md: 6 }}>
