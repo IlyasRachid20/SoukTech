@@ -105,13 +105,64 @@ describe('online shop', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/p/1-galaxy-s26'))
     expect(screen.getByText('Triple camera')).toBeInTheDocument()
 
+    // Both pictures are in the gallery; choosing the second one marks it
+    expect(screen.getByRole('region', { name: 'Photos : Galaxy S26' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Voir la photo 2' }))
-    expect(screen.getByRole('img', { name: 'Galaxy S26' })).toHaveAttribute('src', '/api/images/5')
+    expect(screen.getByRole('button', { name: 'Voir la photo 2' })).toHaveAttribute('aria-pressed', 'true')
 
     await userEvent.clear(screen.getByRole('textbox', { name: 'Quantité' }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Quantité' }), '2')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter au panier' }))
     expect(savedCart()).toMatchObject([{ productId: 1, quantity: 2 }])
+  })
+
+  it('browses the pictures with the arrows and the keyboard, and enlarges one', async () => {
+    mockApi({
+      ...shopApi,
+      'GET /api/shop/products/1': [200, {
+        ...galaxy, imageUrl: undefined, description: null,
+        images: [1, 5, 7].map((id) => ({ id, url: `/api/images/${id}`, width: 800, height: 800 })),
+      }],
+    })
+    renderApp('/p/1-galaxy-s26')
+    await screen.findByRole('heading', { name: 'Galaxy S26' })
+
+    const gallery = screen.getByRole('region', { name: 'Photos : Galaxy S26' })
+    expect(within(gallery).getAllByRole('group')).toHaveLength(3)
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Photo précédente' })).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Photo suivante' }))
+    expect(screen.getByText('2 / 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voir la photo 2' })).toHaveAttribute('aria-pressed', 'true')
+
+    // The arrow keys work once the gallery has the focus
+    gallery.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByText('3 / 3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Photo suivante' })).toBeDisabled()
+
+    // Enter enlarges the picture on show, in a dialog with the same arrows
+    await userEvent.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog', { name: 'Galaxy S26' })
+    expect(within(dialog).getByRole('img', { name: 'Galaxy S26' })).toHaveAttribute('src', '/api/images/7')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Photo précédente' }))
+    expect(within(dialog).getByRole('img', { name: 'Galaxy S26' })).toHaveAttribute('src', '/api/images/5')
+  })
+
+  it('shows a product with a single picture without gallery controls', async () => {
+    mockApi({
+      ...shopApi,
+      'GET /api/shop/products/1': [200, {
+        ...galaxy, imageUrl: undefined, description: null,
+        images: [{ id: 1, url: '/api/images/1', width: 800, height: 800 }],
+      }],
+    })
+    renderApp('/p/1-galaxy-s26')
+    await screen.findByRole('heading', { name: 'Galaxy S26' })
+    expect(screen.getByRole('img', { name: 'Galaxy S26' })).toHaveAttribute('src', '/api/images/1')
+    expect(screen.queryByRole('button', { name: 'Photo suivante' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Voir la photo 1' })).not.toBeInTheDocument()
   })
 
   it('offers to order a product on WhatsApp, with the product already in the message', async () => {
