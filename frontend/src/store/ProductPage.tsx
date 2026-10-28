@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
+import { ProductPageSkeleton } from './Skeletons'
 import { formatMoney } from '../utils/format'
 import { t } from '../i18n'
 import { paths } from '../paths'
@@ -42,7 +43,7 @@ export function ProductPage() {
   }
   return (
     <Container size="lg" pt="xl">
-      <QueryState isPending={product.isPending} error={product.error}>
+      <QueryState isPending={product.isPending} error={product.error} fallback={<ProductPageSkeleton />}>
         {product.data && <ProductDetails product={product.data} />}
       </QueryState>
     </Container>

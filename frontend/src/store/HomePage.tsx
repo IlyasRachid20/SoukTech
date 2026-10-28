@@ -1,10 +1,11 @@
-import { Anchor, Box, Button, Card, Container, Group, Image, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { Anchor, Box, Button, Card, Container, Group, Image, SimpleGrid, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { useDocumentTitle } from '@mantine/hooks'
 import { IconArrowRight, IconCash, IconMail, IconShieldCheck, IconTruckDelivery } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { api } from '../api/client'
 import { QueryState } from '../components/QueryState'
+import { HomeSkeleton } from './Skeletons'
 import { t } from '../i18n'
 import { paths } from '../paths'
 import { SHOP } from '../shop'
@@ -51,7 +52,7 @@ export function HomePage() {
                 ) : null}
               </Group>
             </Stack>
-            <Showcase pictures={showcase} />
+            <Showcase pictures={showcase} loading={home.isPending} />
           </SimpleGrid>
         </Container>
       </Box>
@@ -71,7 +72,7 @@ export function HomePage() {
           </SimpleGrid>
         </Card>
 
-        <QueryState isPending={home.isPending} error={home.error}>
+        <QueryState isPending={home.isPending} error={home.error} fallback={<HomeSkeleton />}>
           {home.data && (
             <Stack gap={56} mt={56}>
               {home.data.deals.length > 0 && (
@@ -122,7 +123,9 @@ function SectionTitle({ id, title, subtitle, link }: { id: string; title: string
 }
 
 // Three product pictures arranged on a card, for the hero
-function Showcase({ pictures }: { pictures: string[] }) {
+function Showcase({ pictures, loading }: { pictures: string[]; loading: boolean }) {
+  // Held in place while the home data loads, so the hero doesn't change shape when the pictures arrive
+  if (loading) return <Skeleton h={{ base: 260, md: 360 }} radius={32} />
   if (pictures.length === 0) return null
   return (
     <Box pos="relative" h={{ base: 260, md: 360 }}>

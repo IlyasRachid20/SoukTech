@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import type { Page } from '../api/types'
 import { QueryState } from '../components/QueryState'
+import { ProductGridSkeleton } from './Skeletons'
 import { t } from '../i18n'
 import { paths } from '../paths'
 import { SHOP } from '../shop'
@@ -81,7 +82,7 @@ export function ShopPage() {
               </Group>
             </Group>
 
-            <QueryState isPending={products.isPending} error={products.error}>
+            <QueryState isPending={products.isPending} error={products.error} fallback={<ProductGridSkeleton count={6} columns={3} />}>
               {products.data && (
                 products.data.content.length ? (
                   <>
