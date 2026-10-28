@@ -33,7 +33,7 @@ export function ProductPage() {
 
   // A renamed product keeps working at its old address, which is then corrected
   useEffect(() => {
-    if (product.data && `${product.data.id}-${product.data.slug}` !== idSlug) {
+    if (product.data && productPath(product.data) !== `/p/${idSlug}`) {
       navigate(productPath(product.data), { replace: true })
     }
   }, [product.data, idSlug, navigate])

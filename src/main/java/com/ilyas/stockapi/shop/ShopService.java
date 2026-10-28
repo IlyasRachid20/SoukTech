@@ -12,9 +12,11 @@ import com.ilyas.stockapi.shop.ShopDtos.ShopCategory;
 import com.ilyas.stockapi.shop.ShopDtos.ShopHome;
 import com.ilyas.stockapi.shop.ShopDtos.ShopProduct;
 import com.ilyas.stockapi.shop.ShopDtos.ShopProductDetail;
+import com.ilyas.stockapi.shop.ShopDtos.SitemapProduct;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -98,6 +100,13 @@ public class ShopService {
     public ShopProductDetail product(Long id) {
         Product product = productRepository.findById(id).filter(Product::isPublished).orElseThrow(NotFoundException::new);
         return ShopProductDetail.from(product, Instant.now());
+    }
+
+    // Every published product, for the sitemap (at most `limit`, oldest first)
+    public List<SitemapProduct> sitemapProducts(int limit) {
+        return productRepository.findAll(ProductRepository.published(), PageRequest.of(0, limit, Sort.by("id"))).stream()
+                .map(product -> new SitemapProduct(product.getId(), Slugs.of(product.getName())))
+                .toList();
     }
 
     // Categories are few: matching the slug in Java avoids storing it

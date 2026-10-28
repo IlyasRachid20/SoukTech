@@ -64,6 +64,10 @@ public final class ShopDtos {
         }
     }
 
+    /** A product's address in the sitemap: its number and the readable part of its name. */
+    public record SitemapProduct(Long id, String slug) {
+    }
+
     /** Everything the home page needs, in one request. */
     public record ShopHome(List<ShopCategory> categories, List<ShopProduct> deals, List<ShopProduct> bestSellers) {
     }

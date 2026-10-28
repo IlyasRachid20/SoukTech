@@ -70,4 +70,5 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = t.shop.order.sta
 export const deliveryFeeFor = (subtotal: number, info: ShopInfo) => (subtotal >= info.freeDeliveryFrom ? 0 : info.deliveryFee)
 
 // "/p/1-galaxy-s26": the id finds the product, the name makes the address readable
-export const productPath = (product: { id: number; slug: string }) => `/p/${product.id}-${product.slug}`
+// (a name with no letters of our alphabet, e.g. only Arabic, has no readable part: just "/p/1")
+export const productPath = (product: { id: number; slug: string }) => `/p/${product.id}${product.slug ? `-${product.slug}` : ''}`

@@ -14,6 +14,8 @@ import java.time.Duration;
  * @param maxOrdersPerHour      orders one address (IP) may place in an hour, against fake orders
  * @param maxOpenOrdersPerPhone orders one phone number may have waiting for confirmation
  * @param cancelUnconfirmedAfter a NEW order nobody confirmed is cancelled after this, freeing its stock
+ * @param name                  the shop's name, in the titles search engines and link previews show
+ * @param publicUrl             the shop's public address (https://souktech.ma); empty: read from each request
  */
 @ConfigurationProperties("app.shop")
 public record ShopProperties(
@@ -21,7 +23,9 @@ public record ShopProperties(
         @DefaultValue("500.00") BigDecimal freeDeliveryFrom,
         @DefaultValue("5") int maxOrdersPerHour,
         @DefaultValue("3") int maxOpenOrdersPerPhone,
-        @DefaultValue("48h") Duration cancelUnconfirmedAfter) {
+        @DefaultValue("48h") Duration cancelUnconfirmedAfter,
+        @DefaultValue("SoukTech") String name,
+        @DefaultValue("") String publicUrl) {
 
     public BigDecimal deliveryFeeFor(BigDecimal subtotal) {
         return subtotal.compareTo(freeDeliveryFrom) >= 0 ? BigDecimal.ZERO.setScale(2) : deliveryFee;
