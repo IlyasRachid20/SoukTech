@@ -76,7 +76,7 @@ export function AppLayout() {
             <Logo size="sm" subtitle={t.nav.backOffice} />
           </Group>
           <Group gap="sm" wrap="nowrap">
-            <Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconBuildingStore size={16} />} visibleFrom="md">
+            <Button component={Link} to="/" reloadDocument variant="subtle" size="xs" leftSection={<IconBuildingStore size={16} />} visibleFrom="md">
               {t.nav.viewShop}
             </Button>
             <AccountActions />

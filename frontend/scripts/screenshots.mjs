@@ -70,4 +70,12 @@ await page.goto(`${baseUrl}/admin/mouvements`)
 await page.getByRole('heading', { name: 'Mouvements de stock' }).waitFor()
 await shot('stock-history')
 
+// The online shop in Arabic (right to left), as a visitor who chose it sees it
+const arabic = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-MA' })
+const ar = await arabic.newPage()
+await ar.goto(`${baseUrl}/?lang=ar`)
+await ar.getByRole('heading', { name: 'تسوق حسب الفئة' }).waitFor()
+await shot('shop-home-ar', ar)
+await arabic.close()
+
 await browser.close()
