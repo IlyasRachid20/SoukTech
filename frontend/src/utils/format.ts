@@ -37,3 +37,7 @@ export function daysAgo(n: number, today = new Date()): string {
   d.setUTCDate(d.getUTCDate() - n)
   return d.toISOString().slice(0, 10)
 }
+
+// Variation against a previous value, in whole %: 120 against 100 is 20. Nothing to compare when the previous value is 0
+export const percentChange = (current: number, previous: number | undefined) =>
+  previous === undefined || previous === 0 ? null : Math.round(((current - previous) / previous) * 100)
