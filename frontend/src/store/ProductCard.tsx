@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: ShopProduct }) {
   const soldOut = product.availability === 'OUT_OF_STOCK'
 
   return (
-    <Card withBorder radius="lg" padding="md" h="100%" style={{ display: 'flex', flexDirection: 'column' }}>
+    <Card withBorder radius="xl" padding="md" h="100%" className="shop-card" style={{ display: 'flex', flexDirection: 'column' }}>
       <Card.Section pos="relative">
         <Link to={productPath(product)} tabIndex={-1} aria-hidden>
           <ProductPicture url={product.imageUrl} alt="" />
@@ -28,7 +28,7 @@ export function ProductCard({ product }: { product: ShopProduct }) {
         </Box>
         <AvailabilityText availability={product.availability} onlyLeft={product.onlyLeft} />
       </Stack>
-      <Button mt="md" fullWidth variant={soldOut ? 'default' : 'filled'} disabled={soldOut}
+      <Button mt="md" fullWidth variant={soldOut ? 'default' : 'light'} disabled={soldOut} className="shop-card__cta"
         leftSection={<IconShoppingCartPlus size={18} />} onClick={() => cart.add(product)}
         aria-label={soldOut ? t.shop.product.soldOutNamed(product.name) : t.shop.product.addNamed(product.name)}>
         {soldOut ? t.shop.product.outOfStock : t.shop.product.addToCart}

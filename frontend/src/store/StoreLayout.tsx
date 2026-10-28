@@ -69,7 +69,7 @@ function StoreHeader() {
   )
 
   return (
-    <Box component="header" bg="white" style={{ position: 'sticky', top: 0, zIndex: 100, borderBottom: '1px solid var(--mantine-color-gray-2)' }}>
+    <Box component="header" className="shop-header" style={{ position: 'sticky', top: 0, zIndex: 100, borderBottom: '1px solid var(--mantine-color-gray-2)' }}>
       <Container size="lg" py="sm">
         <Group justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">

@@ -448,6 +448,7 @@ export const fr = {
       onlyLeft: (left: number | null) => `Plus que ${left ?? ''}`.trim(),
       outOfStock: 'Rupture de stock',
       addToCart: 'Ajouter au panier',
+      add: 'Ajouter',
       orderOnWhatsapp: 'Commander par WhatsApp',
       whatsappMessage: (name: string, price: string, url: string) => `Bonjour, je voudrais commander : ${name} (${price}).\n${url}`,
       addNamed: (name: string) => `Ajouter ${name} au panier`,

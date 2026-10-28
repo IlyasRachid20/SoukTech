@@ -163,3 +163,81 @@ kbd.ts-kbd {
 @media (max-width: 61.99em) {
   .store-frame { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
+
+
+/* ---- Online shop: a lighter, more modern surface (the back-office keeps its denser look) ---- */
+.shop-header {
+  background: rgb(255 255 255 / 0.82);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+.shop-card,
+.shop-cat {
+  border-color: var(--mantine-color-gray-2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.shop-card:hover,
+.shop-cat:hover {
+  transform: translateY(-4px);
+  border-color: var(--mantine-color-brand-2);
+  box-shadow: 0 14px 32px -12px rgb(39 71 208 / 0.28);
+}
+.shop-card .mantine-Image-root,
+.shop-cat .mantine-Image-root {
+  transition: transform 0.4s ease;
+}
+.shop-card:hover .mantine-Image-root,
+.shop-cat:hover .mantine-Image-root {
+  transform: scale(1.05);
+}
+/* The add button is calm until the card is pointed at, so a grid is not a wall of blue */
+.shop-card:hover .shop-card__cta:not(:disabled),
+.shop-card__cta:focus-visible:not(:disabled) {
+  background: var(--mantine-color-brand-6);
+  color: #fff;
+}
+.shop-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--mantine-color-brand-1);
+  box-shadow: 0 2px 8px -4px rgb(39 71 208 / 0.3);
+}
+.shop-eyebrow::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantine-color-green-6);
+  box-shadow: 0 0 0 4px rgb(14 122 85 / 0.15);
+}
+/* Product page, phone only: price and add button stay in reach above the quick bar */
+.buy-bar {
+  position: fixed;
+  inset: auto 0 calc(56px + env(safe-area-inset-bottom)) 0;
+  z-index: 149;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgb(255 255 255 / 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--mantine-color-gray-3);
+  box-shadow: 0 -6px 20px -10px rgb(21 25 34 / 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-card,
+  .shop-cat,
+  .shop-card .mantine-Image-root,
+  .shop-cat .mantine-Image-root { transition: none; }
+  .shop-card:hover,
+  .shop-cat:hover { transform: none; }
+  .shop-card:hover .mantine-Image-root,
+  .shop-cat:hover .mantine-Image-root { transform: none; }
+}

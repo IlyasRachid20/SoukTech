@@ -62,9 +62,14 @@ describe('online shop', () => {
 
   it("can't add a product that's out of stock, or more than the shop allows", async () => {
     mockApi(shopApi)
-    renderApp('/')
-
+    const { unmount } = renderApp('/boutique')
     expect(await screen.findByRole('button', { name: 'iPhone 17 est en rupture de stock' })).toBeDisabled()
+
+    unmount()
+    renderApp('/')
+    // A product nobody can buy isn't offered as a best seller
+    expect(await screen.findByRole('button', { name: 'Ajouter Phone Case au panier' })).toBeInTheDocument()
+    expect(screen.queryByText('iPhone 17')).not.toBeInTheDocument()
     for (let i = 0; i < 3; i++) {
       await userEvent.click(screen.getByRole('button', { name: 'Ajouter Phone Case au panier' }))
     }
