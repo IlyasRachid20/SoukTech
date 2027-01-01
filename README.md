@@ -35,7 +35,7 @@ This project is a complete, production-style answer to that problem:
 - **Security built in:** JWT login, hashed passwords, and roles that decide what each person can see and do (cashiers never see revenue).
 - **Built to be maintained:** versioned database migrations, a clean API contract, consistent errors, Docker, and **292 automated tests** on every change, from unit tests up to a real browser making a sale in the running app.
 
-Every feature was added through a reviewed pull request with its tests, and bugs found along the way (lost stock updates, N+1 queries, time-zone errors) are covered by tests so they can't come back.
+Every feature was added with its tests, and bugs found along the way (lost stock updates, N+1 queries, time-zone errors) are covered by tests so they can't come back.
 
 ## Highlights
 
