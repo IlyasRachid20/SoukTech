@@ -1,6 +1,6 @@
 # SoukTech: online shop and back-office
 
-[![CI](https://github.com/IlyasRachid20/stock-api/actions/workflows/ci.yml/badge.svg)](https://github.com/IlyasRachid20/stock-api/actions/workflows/ci.yml)
+[![CI](https://github.com/IlyasRachid20/SoukTech/actions/workflows/ci.yml/badge.svg)](https://github.com/IlyasRachid20/SoukTech/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
@@ -9,7 +9,7 @@
 
 A complete shop for **phones and accessories**: customers browse it on the **website**, staff sell at the **counter** and manage **products, stock and reports** in the **back-office**. Everything runs on one stock that can't be oversold, through a Java / Spring Boot API that answers every error with a clear message.
 
-The repository is still called `stock-api`: the project started as the API behind the back-office.
+Some internal names (the Maven artifact, a few settings) still say `stock-api`: the project started as the API behind the back-office.
 
 ![The SoukTech online shop: categories, deals and best sellers](docs/screenshots/shop-home.png)
 
@@ -302,8 +302,8 @@ The free plan sleeps after 15 minutes without traffic, so the first request afte
 Only [Docker](https://www.docker.com/products/docker-desktop/) is needed: no Java, no PostgreSQL install.
 
 ```bash
-git clone https://github.com/IlyasRachid20/stock-api.git
-cd stock-api
+git clone https://github.com/IlyasRachid20/SoukTech.git
+cd SoukTech
 cp .env.example .env        # then set the passwords and APP_JWT_SECRET in .env
 docker compose up --build
 ```
@@ -318,8 +318,8 @@ To try it with sample data (a month of sales and a `demo` cashier account with t
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/IlyasRachid20/stock-api.git
-   cd stock-api
+   git clone https://github.com/IlyasRachid20/SoukTech.git
+   cd SoukTech
    ```
 2. Point the app at your database with environment variables, so credentials never end up in Git:
    ```bash
